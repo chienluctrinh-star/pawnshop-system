@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>សុវណ្ណភូមិ ហ្វាយនែន - ប្រព័ន្ធគ្រប់គ្រងឥណទាន និងបញ្ចាំទាំង ៩ ផ្នែក</title>
+    
+    <!-- Google Fonts: Kantumruy Pro & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        gold: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for smooth experience */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Print Styles for Official Contracts & 2-Up Receipts */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- ==================== 1. LOGIN SCREEN (ផ្ទាំងចូលប្រើប្រាស់កម្មវិធី) ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-brand-900 to-indigo-950 p-4 relative overflow-hidden">
+        <!-- Decorative Background Glows -->
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-brand-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-6 sm:p-8 z-10 fade-in">
+            <!-- Brand Header -->
+            <div class="text-center mb-7">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-amber-500 text-white shadow-lg shadow-brand-500/30 mb-4">
+                    <i data-lucide="landmark" class="w-8 h-8"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900">សុវណ្ណភូមិ ហ្វាយនែន</h1>
+                <p class="text-sm text-slate-500 mt-1">ប្រព័ន្ធគ្រប់គ្រងឥណទាន បង់រំលស់ និងបញ្ចាំទាំង ៩ ផ្នែក</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">ឈ្មោះគណនី (Username)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </span>
+                        <input type="text" id="username" value="admin" required
+                            class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition outline-none"
+                            placeholder="បញ្ចូលឈ្មោះគណនី...">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">លេខសម្ងាត់ (Password)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i data-lucide="lock" class="w-5 h-5"></i>
+                        </span>
+                        <input type="password" id="password" value="123456" required
+                            class="w-full pl-11 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition outline-none"
+                            placeholder="••••••••">
+                        <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                            <i id="eye-icon" data-lucide="eye" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs sm:text-sm pt-1">
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-600">
+                        <input type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                        <span>ចងចាំការចូលប្រើប្រាស់</span>
+                    </label>
+                    <span class="text-brand-600 font-medium">គណនីសាកល្បង: admin / 123456</span>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3.5 px-4 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2 transition transform active:scale-[0.99] mt-2">
+                    <span>ចូលប្រើប្រាស់ប្រព័ន្ធ</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </form>
+
+            <!-- 9 Modules Preview Strip on Login -->
+            <div class="mt-6 pt-5 border-t border-slate-100">
+                <p class="text-[11px] text-center text-slate-400 mb-3">គាំទ្រប្រតិបត្តិការទាំង ៩ ផ្នែកក្នុងប្រព័ន្ធតែមួយ</p>
+                <div class="flex flex-wrap items-center justify-center gap-1.5 text-slate-500">
+                    <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600" title="បញ្ចាំទូទៅ"><i data-lucide="store" class="w-4 h-4"></i></span>
+                    <span class="p-1.5 rounded-lg bg-yellow-50 text-yellow-600" title="បញ្ចាំមាស និងគ្រឿងអលង្ការ"><i data-lucide="gem" class="w-4 h-4"></i></span>
+                    <span class="p-1.5 rounded-lg bg-orange-50 text-orange-600" title="បញ្ចាំកាតគ្រី ម៉ូតូ និងរថយន្ត"><i data-lucide="file-badge" class="w-4 h-4"></i></span>
+                    <span class="p-1.5 rounded-lg bg-rose-50 text-rose-600" title="បញ្ចាំម៉ូតូ និងរថយន្ត"><i data-lucide="car" class="w-4 h-4"></i></span>
+                    <span class="p-1.5 rounded-lg bg-cyan-50 text-cyan-600" title="បញ្ចាំទូរស័ព្ទ និងកុំព្យូទ័រ"><i data-lucide="smartphone" class="w-4 h-4"></i></span>
+                    <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600" title="ប្រាក់កម្ចីខ្នាតតូច"><i data-lucide="sprout" class="w-4 h-4"></i></span>
+                    <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600" title="ប្រាក់កម្ចី មធ្យម"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+                    <span class="p-1.5 rounded-lg bg-purple-50 text-purple-600" title="បង់រំលស់"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
+                    <span class="p-1.5 rounded-lg bg-slate-100 text-slate-700" title="បញ្ចាំទ្រព្យសម្បត្តិ"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. MAIN APPLICATION SHELL ==================== -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+        <!-- ==================== SIDEBAR MENU (ម៉ឺនុយខាងឆ្វេង) ==================== -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl">
+            <!-- Logo Area -->
+            <div class="h-16 flex items-center justify-between px-5 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-500 to-amber-500 flex items-center justify-center text-white shadow-md">
+                        <i data-lucide="landmark" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-white text-base block leading-tight">សុវណ្ណភូមិ ហ្វាយនែន</span>
+                        <span class="text-[11px] text-amber-400 font-medium">All-in-One System</span>
+                    </div>
+                </div>
+                <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <p class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">ម៉ឺនុយមេ & ប្រតិបត្តិការ</p>
+
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-brand-600 text-white shadow-md shadow-brand-600/20">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">ផ្ទាំងគ្រប់គ្រងទូទៅ</span>
+                </button>
+
+                <div class="pt-3 mt-3 border-t border-slate-800">
+                    <p class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">ប្រតិបត្តិការឥណទាន & បញ្ចាំ</p>
+
+                    <button onclick="openUnifiedModal('loan_general')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        <span class="truncate">បង្កើតកម្ចីថ្មី</span>
+                    </button>
+
+                    <button onclick="switchTab('calculator')" data-tab="calculator" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="calculator" class="w-4 h-4 text-pink-400 shrink-0"></i>
+                        <span class="truncate">គណនាប្រាក់កម្ចី</span>
+                    </button>
+
+                    <button onclick="openBusinessHub('all')" data-tab="business-hub" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="file-signature" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                        <span class="truncate">បញ្ជីប្រាក់កម្ចី & បញ្ចាំ</span>
+                    </button>
+
+                    <button onclick="switchTab('repayments')" data-tab="repayments" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="calendar-check-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        <span class="truncate">តាមដានការបង់ប្រាក់</span>
+                    </button>
+
+                    <button onclick="switchTab('overdue')" data-tab="overdue" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <span class="flex items-center gap-3 truncate">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+                            <span class="truncate">ដល់កំណត់ & ហួសកំណត់</span>
+                        </span>
+                        <span class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-500 text-white rounded-full">2</span>
+                    </button>
+
+                    <button onclick="switchTab('collateral')" data-tab="collateral" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="image" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <span class="truncate">ទ្រព្យបញ្ចាំ រូបភាព & ទ្រព្យរឹបអូស</span>
+                    </button>
+                </div>
+
+                <div class="pt-3 mt-3 border-t border-slate-800">
+                    <p class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">អតិថិជន មន្ត្រី & ឯកសារ</p>
+
+                    <button onclick="openUnifiedModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-sky-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                        <span class="truncate">បន្ថែមអតិថិជន</span>
+                    </button>
+
+                    <button onclick="switchTab('customers')" data-tab="customers" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="users" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                        <span class="truncate">បញ្ជីព័ត៌មានអតិថិជន</span>
+                    </button>
+
+                    <button onclick="switchTab('branches-staff')" data-tab="branches-staff" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="badge-dollar-sign" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <span class="truncate">អ្នកផ្តល់កម្ចី / បេឡាករ</span>
+                    </button>
+
+                    <button onclick="switchTab('branches-staff')" data-tab="credit-officers" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="user-check" class="w-4 h-4 text-orange-400 shrink-0"></i>
+                        <span class="truncate">មន្ត្រីឥណទាន & សាខា</span>
+                    </button>
+
+                    <button onclick="openPrintCenterModal('loan_contract')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                        <span class="truncate">កិច្ចសន្យា & តារាង A4</span>
+                    </button>
+                </div>
+
+                <div class="pt-3 mt-3 border-t border-slate-800">
+                    <p class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">ហិរញ្ញវត្ថុ សន្សំ & ការកំណត់</p>
+
+                    <button onclick="switchTab('accounting')" data-tab="accounting" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="receipt" class="w-4 h-4 text-teal-400 shrink-0"></i>
+                        <span class="truncate">ចំណាយប្រតិបត្តិការផ្សេងៗ</span>
+                    </button>
+
+                    <button onclick="switchTab('savings')" data-tab="savings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="piggy-bank" class="w-4 h-4 text-pink-400 shrink-0"></i>
+                        <span class="truncate">សន្សំលុយ / គោលដៅ</span>
+                    </button>
+
+                    <button onclick="switchTab('reports')" data-tab="reports" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                        <span class="truncate">របាយការណ៍</span>
+                    </button>
+
+                    <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i data-lucide="settings" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        <span class="truncate">កំណត់ប្រព័ន្ធ</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- User Profile & Logout Footer -->
+            <div class="p-4 border-t border-slate-800">
+                <div class="flex items-center justify-between gap-2 bg-slate-800/60 p-2.5 rounded-xl">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-sm shrink-0">AD</div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate">Admin (Super User)</p>
+                            <p class="text-[10px] text-emerald-400 truncate">● កំពុងប្រើប្រាស់ប្រព័ន្ធ</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" title="ចាកចេញ" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition shrink-0">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT AREA ==================== -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- TOP TOOLBAR (របារឧបករណ៍ខាងលើ) -->
+            <header class="h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20">
+                <!-- Left: Hamburger Menu (Mobile) + Page Title + Multi-Branch Selector -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="text-sm sm:text-base font-bold text-slate-800 truncate">ផ្ទាំងគ្រប់គ្រងទូទៅ (All-in-One)</h1>
+                    </div>
+                    <!-- Multi-Branch Switcher -->
+                    <div class="hidden sm:flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200/80">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600"></i>
+                        <select id="branch-selector" onchange="switchBranch(this.value)" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer">
+                            <option value="all">គ្រប់សាខាទាំងអស់ (All Branches)</option>
+                            <option value="សាខាភ្នំពេញ (កណ្តាល)">សាខាភ្នំពេញ (កណ្តាល)</option>
+                            <option value="សាខាសៀមរាប">សាខាសៀមរាប</option>
+                            <option value="សាខាបាត់ដំបង">សាខាបាត់ដំបង</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Center: Global Search Bar -->
+                <div class="hidden xl:flex items-center flex-1 max-w-sm mx-3">
+                    <div class="relative w-full">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)"
+                            placeholder="ស្វែងរកឈ្មោះអតិថិជន, លេខកុងត្រា ឬទ្រព្យបញ្ចាំ..."
+                            class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent focus:bg-white focus:border-brand-500 rounded-xl text-xs sm:text-sm transition outline-none">
+                    </div>
+                </div>
+
+                <!-- Right: Quick Action Toolbar Icons -->
+                <div class="flex items-center gap-2">
+                    <!-- Quick Print Center Button -->
+                    <button onclick="openPrintCenterModal()" title="មជ្ឈមណ្ឌលបោះពុម្ពឯកសារ"
+                        class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                        <i data-lucide="printer" class="w-4 h-4 text-amber-400"></i>
+                        <span class="hidden md:inline">បោះពុម្ពឯកសារ</span>
+                    </button>
+                    <!-- Create Loan Form Dropdown Button (បង្កើតទម្រង់កម្ចី ទាំង ៩ ផ្នែក ជា Drop-down List) -->
+                    <div class="relative" id="create-loan-dropdown-wrapper">
+                        <button type="button" onclick="toggleCreateLoanDropdown()" title="បង្កើតទម្រង់កម្ចី"
+                            class="flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition">
+                            <span class="w-5 h-5 rounded-md bg-brand-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+                            </span>
+                            <span>បង្កើតទម្រង់កម្ចី</span>
+                            <i id="dropdown-arrow-icon" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform duration-200"></i>
+                        </button>
+
+                        <!-- Clean Drop-down List Menu -->
+                        <div id="create-loan-dropdown" class="hidden absolute right-0 mt-1.5 w-72 sm:w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 fade-in">
+                            <div class="px-3.5 py-2 border-b border-slate-100 bg-slate-50/70">
+                                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">ជ្រើសរើសប្រភេទទម្រង់ (៩ ផ្នែក)</span>
+                            </div>
+                            <ul id="toolbar-loan-types-list" role="listbox" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                                <!-- Populated dynamically as a clean drop-down list -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Notifications -->
+                    <button onclick="switchTab('overdue')" title="កិច្ចសន្យាដល់កំណត់ & ហួសកំណត់" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- DYNAMIC CONTENT WORKSPACE -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6 pb-20 lg:pb-8">
+
+                <!-- ==================== TAB 1: DASHBOARD & ALL 8 BUSINESS MODULES ==================== -->
+                <section id="tab-dashboard" class="tab-section space-y-6 fade-in">
+                    <!-- Quick Enterprise Feature Strip -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <button onclick="openPrintCenterModal('pawn_contract')" class="bg-white p-3 rounded-2xl border border-slate-200/80 hover:border-brand-500 shadow-xs flex items-center gap-2.5 text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:bg-amber-600 group-hover:text-white transition">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-xs font-bold text-slate-800 block truncate">បោះពុម្ពកិច្ចសន្យា</span>
+                                <span class="text-[10px] text-slate-400 block truncate">Pawn / Loan / 2-Up</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('collateral')" class="bg-white p-3 rounded-2xl border border-slate-200/80 hover:border-brand-500 shadow-xs flex items-center gap-2.5 text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-xs font-bold text-slate-800 block truncate">ទ្រព្យ & រូបភាព</span>
+                                <span class="text-[10px] text-slate-400 block truncate">លោះ & ទ្រព្យមិនបានលោះ</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('overdue')" class="bg-white p-3 rounded-2xl border border-slate-200/80 hover:border-rose-500 shadow-xs flex items-center gap-2.5 text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 group-hover:bg-rose-600 group-hover:text-white transition">
+                                <i data-lucide="clock-alert" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-xs font-bold text-slate-800 block truncate">តាមដានហួសកំណត់</span>
+                                <span class="text-[10px] text-rose-500 font-semibold block truncate">២ កិច្ចសន្យាត្រូវតាមដាន</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('accounting')" class="bg-white p-3 rounded-2xl border border-slate-200/80 hover:border-emerald-500 shadow-xs flex items-center gap-2.5 text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+                                <i data-lucide="arrow-up-down" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-xs font-bold text-slate-800 block truncate">ចំណូល & ចំណាយ</span>
+                                <span class="text-[10px] text-slate-400 block truncate">សាច់ប្រាក់ & ប្រតិបត្តិការ</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('reports')" class="bg-white p-3 rounded-2xl border border-slate-200/80 hover:border-purple-500 shadow-xs flex items-center gap-2.5 text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 group-hover:bg-purple-600 group-hover:text-white transition">
+                                <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-xs font-bold text-slate-800 block truncate">របាយការណ៍វិភាគ</span>
+                                <span class="text-[10px] text-slate-400 block truncate">ប្រាក់ចំណេញ & ការប្រាក់</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('branches-staff')" class="bg-white p-3 rounded-2xl border border-slate-200/80 hover:border-orange-500 shadow-xs flex items-center gap-2.5 text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0 group-hover:bg-orange-600 group-hover:text-white transition">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-xs font-bold text-slate-800 block truncate">សាខា & បុគ្គលិក</span>
+                                <span class="text-[10px] text-slate-400 block truncate">៣ សាខា • សិទ្ធិប្រើប្រាស់</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- 8 Integrated Business Modules Grid -->
+                    <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                    <i data-lucide="layers" class="w-5 h-5 text-brand-600"></i>
+                                    <span>ប្រព័ន្ធអាជីវកម្មរួមបញ្ចូលគ្នាទាំង ៨ ផ្នែក</span>
+                                </h2>
+                                <p class="text-xs sm:text-sm text-slate-500">ចុចលើ Icon ឬប៊ូតុងនៃផ្នែកណាមួយខាងក្រោម ដើម្បីមើលបញ្ជី និងបង្កើតកិច្ចសន្យាថ្មី</p>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-50 text-brand-700 self-start">
+                                <span class="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span> All-in-One 8 Modules
+                            </span>
+                        </div>
+
+                        <div id="business-modules-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Populated dynamically with distinct custom graphic icons -->
+                        </div>
+                    <!-- 8 Integrated Business Modules Grid (Removed as requested - moved to Sidebar Menu & Top Toolbar) -->
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                        <!-- Card 1 -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500">ទំហំឥណទាន & បង់រំលស់</span>
+                                <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <h3 id="stat-total-loans" class="text-2xl font-bold text-slate-800">$35,000.00</h3>
+                                <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
+                                    <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +12.5% ធៀបនឹងខែមុន
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500">ទំហំទ្រព្យបញ្ចាំ & ទិញលក់</span>
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i data-lucide="gem" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <h3 id="stat-total-pawn" class="text-2xl font-bold text-slate-800">$19,250.00</h3>
+                                <p class="text-xs text-slate-500 mt-1">មាស យានយន្ត អេឡិចត្រូនិច និងទ្រព្យទូទៅ</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500">ចំណូលការប្រាក់ & ពាណិជ្ជកម្ម</span>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="coins" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <h3 class="text-2xl font-bold text-slate-800">$3,420.50</h3>
+                                <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ប្រមូលបាន 95% តាមផែនការ
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Card 4 -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500">កិច្ចសន្យាសកម្មសរុប</span>
+                                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                                    <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <h3 id="stat-total-contracts" class="text-2xl font-bold text-slate-800">9 កិច្ចសន្យា</h3>
+                                <p class="text-xs text-indigo-600 font-medium mt-1 flex items-center gap-1">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> គ្របដណ្តប់ទាំង ៩ ផ្នែក
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Recent Activity -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Chart -->
+                        <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-800">ស្ថិតិបញ្ចេញទុនតាមផ្នែកអាជីវកម្ម (៦ ខែចុងក្រោយ)</h3>
+                                <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg font-medium">គិតជា USD ($)</span>
+                            </div>
+                            <div class="h-64 w-full">
+                                <canvas id="financeChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Recent Transactions -->
+                        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col">
+                            <h3 class="font-bold text-slate-800 mb-4">ប្រតិបត្តិការថ្មីៗបំផុត</h3>
+                            <div id="recent-activities" class="space-y-4 flex-1 overflow-y-auto">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: BUSINESS HUB (FILTERED VIEW OF ALL 8 MODULES) ==================== -->
+                <section id="tab-business-hub" class="tab-section hidden space-y-6 fade-in">
+                    <!-- Horizontal Category Selector Bar -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 id="hub-selected-title" class="text-lg font-bold text-slate-800">ប្រតិបត្តិការទាំងអស់ (All 9 Service Types)</h2>
+                                <p id="hub-selected-desc" class="text-xs sm:text-sm text-slate-500">បង្ហាញទិន្នន័យរួមបញ្ចូលគ្នាពីគ្រប់ផ្នែកសេវាកម្ម</p>
+                            </div>
+                            <button id="hub-add-btn" onclick="openUnifiedModal(currentHubCategory)" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition shrink-0">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>បង្កើតកិច្ចសន្យាក្នុងផ្នែកនេះ</span>
+                            </button>
+                        </div>
+
+                        <!-- Filter Pills with Icons -->
+                        <div id="hub-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Filtered Records Grid -->
+                    <div id="hub-records-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: COLLATERAL, PHOTOS & UNREDEEMED ASSETS ==================== -->
+                <section id="tab-collateral" class="tab-section hidden space-y-6 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">គ្រប់គ្រងទ្រព្យបញ្ចាំ រូបភាព ការលោះ និងទ្រព្យមិនបានលោះ</h2>
+                            <p class="text-sm text-slate-500">ពិនិត្យរូបភាពទ្រព្យបញ្ចាំ លោះទ្រព្យវិញ (Redemption) និងគ្រប់គ្រងទ្រព្យហួសកំណត់មិនបានលោះ (Unredeemed Assets)</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="filterCollateralView('active')" id="btn-col-active" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition">កំពុងបញ្ចាំ</button>
+                            <button onclick="filterCollateralView('unredeemed')" id="btn-col-unredeemed" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">ទ្រព្យមិនបានលោះ (Unredeemed)</button>
+                        </div>
+                    </div>
+
+                    <div id="collateral-gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: DUE & OVERDUE TRACKING ==================== -->
+                <section id="tab-overdue" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="alarm-clock" class="w-5 h-5 text-rose-600"></i>
+                                <span>តាមដានកិច្ចសន្យាដល់កំណត់ និងហួសកំណត់ (Due & Overdue Tracking)</span>
+                            </h2>
+                            <p class="text-sm text-slate-500">បញ្ជីអតិថិជនដែលដល់ថ្ងៃបង់ប្រាក់ ឬហួសកំណត់ ដើម្បីទំនាក់ទំនង បន្តកុងត្រា ឬដាក់ជាទ្រព្យមិនបានលោះ</p>
+                        </div>
+                    </div>
+
+                    <div id="overdue-list-container" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 4: CUSTOMERS ==================== -->
+                <section id="tab-customers" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">បញ្ជីគ្រប់គ្រងព័ត៌មានអតិថិជន (Customer Management)</h2>
+                            <p class="text-sm text-slate-500">ព័ត៌មានលម្អិតអតិថិជន លេខទូរស័ព្ទ ប្រភេទសេវាកម្ម និងចំណាត់ថ្នាក់ឥណទាន</p>
+                        </div>
+                        <button onclick="openUnifiedModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 self-start">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>បន្ថែមអតិថិជន & កិច្ចសន្យា</span>
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                                        <th class="py-3.5 px-4">ឈ្មោះអតិថិជន</th>
+                                        <th class="py-3.5 px-4">លេខទូរស័ព្ទ</th>
+                                        <th class="py-3.5 px-4">សាខា</th>
+                                        <th class="py-3.5 px-4">ប្រភេទអាជីវកម្ម</th>
+                                        <th class="py-3.5 px-4">ចំណាត់ថ្នាក់</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customers-table-body" class="divide-y divide-slate-100">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 5: REPAYMENTS, RENEWAL & EARLY SETTLEMENT ==================== -->
+                <section id="tab-repayments" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">គ្រប់គ្រងការបង់ការប្រាក់ ប្រាក់ដើម បង់រំលស់ និងផ្តាច់មុនកំណត់</h2>
+                            <p class="text-sm text-slate-500">កត់ត្រាការបង់ប្រាក់ ព្រមទាំងបោះពុម្ព Payment Receipt 2-Up និង Early Settlement 2-Up ភ្លាមៗ</p>
+                        </div>
+                        <button onclick="openPrintCenterModal('payment_receipt_2up')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition self-start">
+                            <i data-lucide="printer" class="w-4 h-4 text-amber-400"></i>
+                            <span>បោះពុម្ពបង្កាន់ដៃ 2-Up</span>
+                        </button>
+                    </div>
+
+                    <div id="repayments-list" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: ACCOUNTING (INCOME, EXPENSE & CASH FLOW) ==================== -->
+                <section id="tab-accounting" class="tab-section hidden space-y-6 fade-in">
+                    <!-- Cash Flow Summary Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <span class="text-xs font-semibold text-slate-500">សមតុល្យសាច់ប្រាក់ក្នុងប្រអប់ (Cash Balance)</span>
+                            <h3 id="acc-cash-balance" class="text-2xl font-bold text-brand-600 mt-1">$48,750.00</h3>
+                            <span class="text-xs text-slate-400 mt-1 block">បូកបញ្ចូលគ្រប់សាខា</span>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <span class="text-xs font-semibold text-slate-500">ចំណូលសរុបខែនេះ (Total Income)</span>
+                            <h3 id="acc-total-income" class="text-2xl font-bold text-emerald-600 mt-1">+$6,840.00</h3>
+                            <span class="text-xs text-emerald-600 mt-1 block">ការប្រាក់ សេវារដ្ឋបាល & លក់ទ្រព្យ</span>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <span class="text-xs font-semibold text-slate-500">ចំណាយសរុបខែនេះ (Total Expense)</span>
+                            <h3 id="acc-total-expense" class="text-2xl font-bold text-rose-600 mt-1">-$1,920.00</h3>
+                            <span class="text-xs text-rose-500 mt-1 block">ប្រាក់ខែបុគ្គលិក ជួលទីតាំង & ប្រតិបត្តិការ</span>
+                        </div>
+                    </div>
+
+                    <!-- Add Income/Expense Form & Transactions Table -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                            <h3 class="font-bold text-slate-800 text-base">កត់ត្រាចំណូល / ចំណាយថ្មី</h3>
+                            <form id="accounting-form" class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">ប្រភេទប្រតិបត្តិការ</label>
+                                    <select id="acc-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold outline-none">
+                                        <option value="income">ចំណូល (Income +)</option>
+                                        <option value="expense">ចំណាយ (Expense -)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">បរិយាយចំណូល/ចំណាយ</label>
+                                    <input type="text" id="acc-desc" required placeholder="ឧ. ថ្លៃសេវារដ្ឋបាល / ថ្លៃទឹកភ្លើង..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">ចំនួនទឹកប្រាក់ ($)</label>
+                                    <input type="number" id="acc-amount" required min="1" step="0.01" placeholder="100.00" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm shadow-sm transition">
+                                    កត់ត្រាចូលបញ្ជីសាច់ប្រាក់
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                                <h3 class="font-bold text-slate-800 text-base">ប្រវត្តិចរន្តសាច់ប្រាក់ (Cash Flow & Transactions)</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                                            <th class="py-3 px-4">កាលបរិច្ឆេទ</th>
+                                            <th class="py-3 px-4">បរិយាយ</th>
+                                            <th class="py-3 px-4">សាខា</th>
+                                            <th class="py-3 px-4">ប្រភេទ</th>
+                                            <th class="py-3 px-4 text-right">ទឹកប្រាក់</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="accounting-table-body" class="divide-y divide-slate-100">
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: REPORTS & ANALYTICS ==================== -->
+                <section id="tab-reports" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">របាយការណ៍ហិរញ្ញវត្ថុ និងការវិភាគអាជីវកម្ម (Reports & Analytics)</h2>
+                            <p class="text-sm text-slate-500">របាយការណ៍ប្រាក់កម្ចី ការប្រាក់ ចំណូល ចំណាយ ប្រាក់ចំណេញសុទ្ធ និងការបែងចែកផលប័ត្រ</p>
+                        </div>
+                        <button onclick="window.print()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 self-start">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>បោះពុម្ពរបាយការណ៍ (PDF)</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Profit & Loss Statement Card -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                            <h3 class="font-bold text-slate-800 border-b border-slate-100 pb-3">របាយការណ៍ចំណូល-ចំណាយ និងប្រាក់ចំណេញ (P&L Report)</h3>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex justify-between py-1">
+                                    <span class="text-slate-600">១. ចំណូលពីការប្រាក់កម្ចី & បង់រំលស់</span>
+                                    <span class="font-bold text-slate-800">$3,850.00</span>
+                                </div>
+                                <div class="flex justify-between py-1">
+                                    <span class="text-slate-600">២. ចំណូលពីការប្រាក់បញ្ចាំ & សេវារដ្ឋបាល</span>
+                                    <span class="font-bold text-slate-800">$2,190.00</span>
+                                </div>
+                                <div class="flex justify-between py-1">
+                                    <span class="text-slate-600">៣. ចំណូលពីការទិញ-លក់ទ្រព្យសម្បត្តិ</span>
+                                    <span class="font-bold text-slate-800">$800.00</span>
+                                </div>
+                                <div class="flex justify-between py-2 border-t border-slate-100 font-bold text-emerald-600">
+                                    <span>ចំណូលសរុប (Total Revenue)</span>
+                                    <span>$6,840.00</span>
+                                </div>
+                                <div class="flex justify-between py-1 text-rose-600">
+                                    <span>ដក៖ ចំណាយប្រតិបត្តិការ & ប្រាក់ខែបុគ្គលិក</span>
+                                    <span>-$1,920.00</span>
+                                </div>
+                                <div class="flex justify-between p-3 bg-emerald-50 rounded-xl font-bold text-emerald-800 text-base">
+                                    <span>ប្រាក់ចំណេញសុទ្ធ (Net Profit)</span>
+                                    <span>$4,920.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Portfolio Distribution Chart -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <h3 class="font-bold text-slate-800 mb-4">ការវិភាគសមាមាត្រដើមទុនតាមប្រភេទអាជីវកម្ម</h3>
+                            <div class="h-64 w-full flex items-center justify-center">
+                                <canvas id="portfolioPieChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: MULTI-BRANCH & STAFF PERMISSIONS ==================== -->
+                <section id="tab-branches-staff" class="tab-section hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Multi-Branch Management -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                    <i data-lucide="building-2" class="w-5 h-5 text-brand-600"></i>
+                                    <span>ការគ្រប់គ្រងសាខា (Multi-Branch Management)</span>
+                                </h3>
+                                <span class="text-xs bg-brand-50 text-brand-700 px-2.5 py-1 rounded-full font-bold">៣ សាខាសកម្ម</span>
+                            </div>
+                            <div class="space-y-3" id="branches-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Staff & Permissions -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                    <i data-lucide="user-cog" class="w-5 h-5 text-indigo-600"></i>
+                                    <span>អ្នកផ្តល់កម្ចី បេឡាករ & មន្ត្រីឥណទាន</span>
+                                </h3>
+                            </div>
+                            <div class="space-y-3" id="staff-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: SAVINGS & GOALS (សន្សំលុយ / គោលដៅ) ==================== -->
+                <section id="tab-savings" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="piggy-bank" class="w-5 h-5 text-pink-600"></i>
+                                <span>ប្រព័ន្ធសន្សំលុយ និងគោលដៅហិរញ្ញវត្ថុ (Savings & Financial Goals)</span>
+                            </h2>
+                            <p class="text-sm text-slate-500">គ្រប់គ្រងគណនីប្រាក់សន្សំអតិថិជន និងមូលនិធិបម្រុងតាមគោលដៅរបស់ស្ថាប័ន</p>
+                        </div>
+                        <button onclick="addNewSavingsGoal()" class="px-4 py-2.5 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 self-start shadow-sm transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>បង្កើតគោលដៅសន្សំថ្មី</span>
+                        </button>
+                    </div>
+
+                    <div id="savings-goals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: SYSTEM SETTINGS (កំណត់ប្រព័ន្ធ) ==================== -->
+                <section id="tab-settings" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm max-w-3xl space-y-5">
+                        <div class="border-b border-slate-100 pb-4">
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="settings" class="w-5 h-5 text-brand-600"></i>
+                                <span>ការកំណត់ប្រព័ន្ធទូទៅ (System Settings)</span>
+                            </h2>
+                            <p class="text-sm text-slate-500">កែប្រែព័ត៌មានស្ថាប័ន អត្រាការប្រាក់ស្តង់ដារ រូបិយប័ណ្ណ និងទម្រង់ឯកសារបោះពុម្ព A4</p>
+                        </div>
+
+                        <form id="system-settings-form" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះក្រុមហ៊ុន / គ្រឹះស្ថាន</label>
+                                    <input type="text" id="set-company-name" value="សុវណ្ណភូមិ ហ្វាយនែន (SOVANNAPHUM FINANCE)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">លេខទូរស័ព្ទទំនាក់ទំនងលើវិក្កយបត្រ</label>
+                                    <input type="text" id="set-company-phone" value="012 999 888 / 016 777 666" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">រូបិយប័ណ្ណគោល</label>
+                                    <select class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                                        <option value="USD">ដុល្លារអាមេរិក (USD $)</option>
+                                        <option value="KHR">ប្រាក់រៀលខ្មែរ (KHR ៛)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">អត្រាប្តូរប្រាក់ ($1 = ៛)</label>
+                                    <input type="number" value="4100" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ពិន័យយឺតយ៉ាវ (%/ថ្ងៃ)</label>
+                                    <input type="number" step="0.1" value="0.5" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                                </div>
+                            </div>
+                            <div class="pt-3 flex justify-end">
+                                <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm shadow-sm transition">
+                                    រក្សាទុកការកំណត់ប្រព័ន្ធ
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 6: LOAN CALCULATOR ==================== -->
+                <section id="tab-calculator" class="tab-section hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Input Form -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="calculator" class="w-5 h-5 text-brand-600"></i>
+                                <span>គណនាការប្រាក់ & រំលស់</span>
+                            </h2>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">ចំនួនទឹកប្រាក់ ($)</label>
+                                <input type="number" id="calc-amount" value="5000" min="10"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-brand-500 outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">អត្រាការប្រាក់ក្នុង ១ ខែ (%)</label>
+                                <input type="number" id="calc-rate" value="1.5" step="0.1" min="0.1"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-brand-500 outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">រយៈពេលបង់ (ខែ)</label>
+                                <input type="number" id="calc-months" value="12" min="1" max="120"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-brand-500 outline-none">
+                            </div>
+
+                            <button onclick="calculateSchedule()"
+                                class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-sm transition">
+                                គណនាតារាងបង់ប្រាក់
+                            </button>
+                        </div>
+
+                        <!-- Summary & Schedule Table -->
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="grid grid-cols-3 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                                <div>
+                                    <span class="text-xs text-slate-500 block">បង់ប្រចាំខែ</span>
+                                    <span id="calc-monthly" class="text-base sm:text-lg font-bold text-brand-600">$491.67</span>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-500 block">ការប្រាក់សរុប</span>
+                                    <span id="calc-total-interest" class="text-base sm:text-lg font-bold text-amber-600">$900.00</span>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-500 block">សរុបទាំងដើម និងការ</span>
+                                    <span id="calc-total-pay" class="text-base sm:text-lg font-bold text-emerald-600">$5,900.00</span>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto max-h-80">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <thead class="sticky top-0 bg-slate-100 text-xs text-slate-600 uppercase">
+                                        <tr>
+                                            <th class="py-2.5 px-3">ខែទី</th>
+                                            <th class="py-2.5 px-3">ប្រាក់ដើមត្រូវបង់</th>
+                                            <th class="py-2.5 px-3">ការប្រាក់</th>
+                                            <th class="py-2.5 px-3">សរុបត្រូវបង់</th>
+                                            <th class="py-2.5 px-3">ប្រាក់ដើមនៅសល់</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="calc-table-body" class="divide-y divide-slate-100">
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- MOBILE BOTTOM QUICK NAVIGATION BAR (សម្រាប់ភាពងាយស្រួលលើទូរស័ព្ទ) -->
+            <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around z-20 shadow-lg">
+                <button onclick="switchTab('dashboard')" class="flex flex-col items-center gap-0.5 p-1.5 text-brand-600">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">ទំព័រដើម</span>
+                </button>
+                <button onclick="switchTab('business-hub')" class="flex flex-col items-center gap-0.5 p-1.5 text-slate-500 hover:text-brand-600">
+                    <i data-lucide="grid" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">ទាំង ៩ ផ្នែក</span>
+                </button>
+                <button onclick="openUnifiedModal()" class="flex items-center justify-center w-11 h-11 -mt-5 rounded-full bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-lg shadow-brand-500/40">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                </button>
+                <button onclick="switchTab('repayments')" class="flex flex-col items-center gap-0.5 p-1.5 text-slate-500 hover:text-brand-600">
+                    <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">បង់ប្រាក់</span>
+                </button>
+                <button onclick="switchTab('calculator')" class="flex flex-col items-center gap-0.5 p-1.5 text-slate-500 hover:text-brand-600">
+                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">គណនា</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ==================== UNIFIED MODAL FOR ALL 8 BUSINESS TYPES ==================== -->
+    <div id="unified-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden fade-in">
+            <div id="modal-header-bg" class="px-6 py-4 bg-gradient-to-r from-brand-600 to-indigo-600 text-white flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2.5">
+                    <span id="modal-header-icon" class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+                        <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                    </span>
+                    <span id="modal-header-title">បង្កើតប្រតិបត្តិការអាជីវកម្មថ្មី</span>
+                </h3>
+                <button onclick="closeModal('unified-modal')" class="p-1.5 rounded-xl hover:bg-white/20 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="unified-contract-form" class="p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">ជ្រើសរើសប្រភេទអាជីវកម្ម (Business Type) *</label>
+                    <select id="form-category" onchange="updateFormLabels(this.value)" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 outline-none focus:border-brand-500">
+                        <!-- Populated dynamically with all 8 types -->
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ឈ្មោះអតិថិជន *</label>
+                        <input type="text" id="form-customer" required placeholder="ឧ. សុខ សាន្ត" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">លេខទូរស័ព្ទ *</label>
+                        <input type="text" id="form-phone" required placeholder="012 345 678" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label id="form-item-label" class="block text-xs font-semibold text-slate-600 mb-1">បរិយាយទ្រព្យបញ្ចាំ / ទំនិញ / គោលបំណង *</label>
+                        <input type="text" id="form-item" required placeholder="ឧ. ខ្សែកមាស ៥ ជី / ម៉ូតូ Honda Dream..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">សាខាអនុវត្ត (Branch)</label>
+                        <select id="form-branch" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-500">
+                            <option value="សាខាភ្នំពេញ (កណ្តាល)">សាខាភ្នំពេញ (កណ្តាល)</option>
+                            <option value="សាខាសៀមរាប">សាខាសៀមរាប</option>
+                            <option value="សាខាបាត់ដំបង">សាខាបាត់ដំបង</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">រូបភាពទ្រព្យបញ្ចាំ / ឯកសារភ្ជាប់ (Collateral Photo)</label>
+                    <input type="file" id="form-photo" accept="image/*" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label id="form-amount-label" class="block text-xs font-semibold text-slate-600 mb-1">ទឹកប្រាក់ ($) *</label>
+                        <input type="number" id="form-amount" required min="10" value="1000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ការប្រាក់ (%/ខែ)</label>
+                        <input type="number" id="form-rate" required step="0.1" value="1.5" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">រយៈពេល (ខែ)</label>
+                        <input type="number" id="form-term" required min="1" value="12" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('unified-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50">បោះបង់</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-md transition">រក្សាទុកកិច្ចសន្យា</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== OFFICIAL DOCUMENT PRINT CENTER MODAL (6 TEMPLATES) ==================== -->
+    <div id="print-center-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4">
+        <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] fade-in">
+            <!-- Modal Top Bar (No Print) -->
+            <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="printer" class="w-5 h-5 text-amber-400"></i>
+                    <span class="font-bold text-sm sm:text-base">មជ្ឈមណ្ឌលបោះពុម្ពឯកសារផ្លូវការ (Official Print Templates)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>បោះពុម្ព (Print / Save PDF)</span>
+                    </button>
+                    <button onclick="closeModal('print-center-modal')" class="p-1.5 rounded-xl hover:bg-slate-800 text-slate-300">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Template & Contract Selector Bar (No Print) -->
+            <div class="p-3 bg-slate-100 border-b border-slate-200 flex flex-col sm:flex-row gap-2.5 no-print">
+                <select id="print-template-select" onchange="renderPrintDocument()" class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-800 outline-none">
+                    <option value="pawn_contract">១. កិច្ចសន្យាបញ្ចាំ (Pawn Contract)</option>
+                    <option value="loan_contract">២. កិច្ចសន្យាខ្ចីប្រាក់ (Loan Contract)</option>
+                    <option value="payment_schedule">៣. តារាងបង់ប្រាក់ (Payment Schedule)</option>
+                    <option value="pawn_ticket_2up">៤. វិក្កយបត្របញ្ចាំទ្រព្យ (Pawn Ticket 2-Up)</option>
+                    <option value="payment_receipt_2up">៥. បង្កាន់ដៃបង់ប្រាក់ (Payment Receipt 2-Up)</option>
+                    <option value="early_settlement_2up">៦. បង្កាន់ដៃផ្ដាច់មុនកំណត់ (Early Settlement 2-Up)</option>
+                </select>
+                <select id="print-contract-select" onchange="renderPrintDocument()" class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 outline-none">
+                    <!-- Populated dynamically with contracts -->
+                </select>
+            </div>
+
+            <!-- Printable Document Canvas -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-200/60">
+                <div id="print-area" class="bg-white max-w-3xl mx-auto p-6 sm:p-10 shadow-md border border-slate-200 text-slate-900">
+                    <!-- Dynamic Print Layout Rendered Here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-16 lg:bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ==================== 9 BUSINESS MODULES CONFIGURATION ====================
+        const BUSINESS_TYPES = [
+            {
+                id: 'pawn_general',
+                name: 'បញ្ចាំទូទៅ',
+                enName: 'Pawn Shop',
+                group: 'pawn',
+                icon: 'store',
+                bgGradient: 'from-amber-500 to-orange-600',
+                lightBg: 'bg-amber-50',
+                textColor: 'text-amber-600',
+                borderColor: 'border-amber-200',
+                badgeBg: 'bg-amber-100 text-amber-800',
+                defaultRate: 2.5,
+                desc: 'ទទួលបញ្ចាំសម្ភារៈប្រើប្រាស់ទូទៅ និងឧបករណ៍ផ្សេងៗ'
+            },
+            {
+                id: 'pawn_gold',
+                name: 'បញ្ចាំមាស និងគ្រឿងអលង្ការ',
+                enName: 'Gold & Jewelry Pawn Shop',
+                group: 'pawn',
+                icon: 'gem',
+                bgGradient: 'from-yellow-500 to-amber-600',
+                lightBg: 'bg-yellow-50',
+                textColor: 'text-yellow-700',
+                borderColor: 'border-yellow-200',
+                badgeBg: 'bg-yellow-100 text-yellow-800',
+                defaultRate: 2.0,
+                desc: 'បញ្ចាំមាស ពេជ្រ ប្លាទីន ខ្សែក ចិញ្ចៀន តម្លៃខ្ពស់'
+            },
+            {
+                id: 'pawn_reg_doc',
+                name: 'បញ្ចាំកាតគ្រី ម៉ូតូ និងរថយន្ត',
+                enName: 'Pawn motorcycle and car registration documents',
+                group: 'pawn',
+                icon: 'file-badge',
+                bgGradient: 'from-orange-500 to-amber-700',
+                lightBg: 'bg-orange-50',
+                textColor: 'text-orange-700',
+                borderColor: 'border-orange-200',
+                badgeBg: 'bg-orange-100 text-orange-800',
+                defaultRate: 2.0,
+                desc: 'ទទួលបញ្ចាំប័ណ្ណសម្គាល់យានយន្ត (កាតគ្រី) ដោយអតិថិជនអាចប្រើប្រាស់យានយន្តបានធម្មតា'
+            },
+            {
+                id: 'pawn_vehicle',
+                name: 'បញ្ចាំម៉ូតូ និងរថយន្ត',
+                enName: 'Vehicle Pawn Shop',
+                group: 'pawn',
+                icon: 'car',
+                bgGradient: 'from-rose-500 to-red-600',
+                lightBg: 'bg-rose-50',
+                textColor: 'text-rose-600',
+                borderColor: 'border-rose-200',
+                badgeBg: 'bg-rose-100 text-rose-800',
+                defaultRate: 2.2,
+                desc: 'បញ្ចាំម៉ូតូ និងរថយន្តគ្រប់ប្រភេទ (រក្សាទុកក្នុងឃ្លាំងសុវត្ថិភាព)'
+            },
+            {
+                id: 'pawn_electronics',
+                name: 'បញ្ចាំទូរស័ព្ទ និងកុំព្យូទ័រ',
+                enName: 'Electronics Pawn Shop',
+                group: 'pawn',
+                icon: 'smartphone',
+                bgGradient: 'from-cyan-500 to-blue-600',
+                lightBg: 'bg-cyan-50',
+                textColor: 'text-cyan-700',
+                borderColor: 'border-cyan-200',
+                badgeBg: 'bg-cyan-100 text-cyan-800',
+                defaultRate: 3.0,
+                desc: 'បញ្ចាំ iPhone, Samsung, MacBook, iPad, កាមេរ៉ា'
+            },
+            {
+                id: 'microfinance',
+                name: 'ប្រាក់កម្ចីខ្នាតតូច',
+                enName: 'Microfinance Business',
+                group: 'loan',
+                icon: 'sprout',
+                bgGradient: 'from-emerald-500 to-teal-600',
+                lightBg: 'bg-emerald-50',
+                textColor: 'text-emerald-700',
+                borderColor: 'border-emerald-200',
+                badgeBg: 'bg-emerald-100 text-emerald-800',
+                defaultRate: 1.5,
+                desc: 'កម្ចីខ្នាតតូចសម្រាប់អាជីវករលក់ដូរ និងប្រើប្រាស់បន្ទាន់'
+            },
+            {
+                id: 'loan_general',
+                name: 'ប្រាក់កម្ចី មធ្យម',
+                enName: 'Medium-term Loan Business',
+                group: 'loan',
+                icon: 'landmark',
+                bgGradient: 'from-blue-600 to-indigo-700',
+                lightBg: 'bg-blue-50',
+                textColor: 'text-blue-700',
+                borderColor: 'border-blue-200',
+                badgeBg: 'bg-blue-100 text-blue-800',
+                defaultRate: 1.2,
+                desc: 'ផ្តល់ប្រាក់កម្ចីខ្នាតមធ្យម ពង្រីកមុខរបរ និងកម្ចីមានទ្រព្យធានា'
+            },
+            {
+                id: 'installment',
+                name: 'បង់រំលស់',
+                enName: 'Installment Business',
+                group: 'loan',
+                icon: 'calendar-clock',
+                bgGradient: 'from-purple-500 to-violet-600',
+                lightBg: 'bg-purple-50',
+                textColor: 'text-purple-700',
+                borderColor: 'border-purple-200',
+                badgeBg: 'bg-purple-100 text-purple-800',
+                defaultRate: 1.4,
+                desc: 'សេវាបង់រំលស់រថយន្ត ម៉ូតូ ទូរស័ព្ទ និងសម្ភារៈប្រើប្រាស់'
+            },
+            {
+                id: 'asset_trading',
+                name: 'បញ្ចាំទ្រព្យសម្បត្តិ',
+                enName: 'Asset Trading & Pawn Business',
+                group: 'pawn',
+                icon: 'arrow-left-right',
+                bgGradient: 'from-slate-700 to-slate-900',
+                lightBg: 'bg-slate-100',
+                textColor: 'text-slate-800',
+                borderColor: 'border-slate-300',
+                badgeBg: 'bg-slate-200 text-slate-800',
+                defaultRate: 1.8,
+                desc: 'ទទួលបញ្ចាំ និងទិញ-លក់អចលនទ្រព្យ ប្លង់ដី ផ្ទះ និងទ្រព្យធំៗ'
+            }
+        ];
+
+        // ==================== UNIFIED MOCK DATABASE (ALL 9 TYPES + BRANCHES + COLLATERAL) ====================
+        let selectedBranch = 'all';
+        let collateralFilterMode = 'active';
+        let currentHubCategory = 'all';
+
+        let contractsData = [
+            { id: 'GLD-001', categoryId: 'pawn_gold', branch: 'សាខាភ្នំពេញ (កណ្តាល)', customer: 'ចាន់ ស្រីនិច', phone: '088 998 877', item: 'ចិញ្ចៀនពេជ្រ ១ វង់ & ខ្សែកមាស ១ តម្លឹង', amount: 3200, rate: 2.0, term: 3, dueDate: '2026-12-15', status: 'កំពុងដំណើរការ', isUnredeemed: false, photo: 'https://placehold.co/400x260/fef3c7/b45309?text=Gold+%26+Diamond+Jewelry' },
+            { id: 'DOC-002', categoryId: 'pawn_reg_doc', branch: 'សាខាភ្នំពេញ (កណ្តាល)', customer: 'រស់ សុវណ្ណារ៉ា', phone: '017 334 556', item: 'កាតគ្រីរថយន្ត Toyota Camry 2012 (ភ្នំពេញ 2AX-xxxx)', amount: 2800, rate: 2.0, term: 6, dueDate: '2026-12-18', status: 'កំពុងដំណើរការ', isUnredeemed: false, photo: 'https://placehold.co/400x260/ffedd5/c2410c?text=Vehicle+Registration+Card' },
+            { id: 'VEH-003', categoryId: 'pawn_vehicle', branch: 'សាខាសៀមរាប', customer: 'ហេង វិសាល', phone: '015 223 344', item: 'ម៉ូតូ Honda Dream 2025 (ពណ៌ខ្មៅ)', amount: 1400, rate: 2.2, term: 6, dueDate: '2026-12-06', status: 'ដល់កំណត់ថ្ងៃនេះ', isUnredeemed: false, photo: 'https://placehold.co/400x260/ffe4e6/be123c?text=Honda+Dream+2025' },
+            { id: 'ELC-004', categoryId: 'pawn_electronics', branch: 'សាខាភ្នំពេញ (កណ្តាល)', customer: 'ស៊ុន ដារ៉ា', phone: '092 667 788', item: 'MacBook Pro M3 14-inch & iPhone 16 Pro', amount: 1500, rate: 3.0, term: 2, dueDate: '2026-11-28', status: 'ហួសកំណត់ ៨ ថ្ងៃ', isUnredeemed: false, photo: 'https://placehold.co/400x260/cffafe/0e7490?text=MacBook+Pro+%26+iPhone' },
+            { id: 'PWN-005', categoryId: 'pawn_general', branch: 'សាខាបាត់ដំបង', customer: 'គង់ សុភា', phone: '011 456 789', item: 'នាឡិកាដៃ Seiko & កាមេរ៉ា Sony A7IV', amount: 950, rate: 2.5, term: 3, dueDate: '2026-10-15', status: 'មិនបានលោះ (រឹបអូស)', isUnredeemed: true, photo: 'https://placehold.co/400x260/ffedd5/c2410c?text=Sony+A7IV+%26+Watch' },
+            { id: 'LON-006', categoryId: 'loan_general', branch: 'សាខាភ្នំពេញ (កណ្តាល)', customer: 'សុខ វណ្ណា', phone: '012 889 900', item: 'ពង្រីកឃ្លាំងស្តុកទំនិញអាជីវកម្ម (កម្ចីមធ្យម)', amount: 18000, rate: 1.2, term: 24, dueDate: '2026-12-06', status: 'ដល់កំណត់ថ្ងៃនេះ', isUnredeemed: false, photo: 'https://placehold.co/400x260/dbeafe/1d4ed8?text=Medium+Business+Loan' },
+            { id: 'MFI-007', categoryId: 'microfinance', branch: 'សាខាសៀមរាប', customer: 'កែវ សុផល', phone: '096 445 112', item: 'ដើមទុនលក់ដូរគ្រឿងទេសប្រចាំថ្ងៃ', amount: 2500, rate: 1.5, term: 12, dueDate: '2026-12-20', status: 'កំពុងដំណើរការ', isUnredeemed: false, photo: 'https://placehold.co/400x260/d1fae5/047857?text=Microfinance+Loan' },
+            { id: 'INS-008', categoryId: 'installment', branch: 'សាខាភ្នំពេញ (កណ្តាល)', customer: 'លី ហួរ', phone: '010 555 777', item: 'បង់រំលស់រថយន្ត Toyota Prius 2015', amount: 14500, rate: 1.4, term: 36, dueDate: '2026-12-10', status: 'កំពុងដំណើរការ', isUnredeemed: false, photo: 'https://placehold.co/400x260/f3e8ff/6d28d9?text=Toyota+Prius+2015' },
+            { id: 'AST-009', categoryId: 'asset_trading', branch: 'សាខាបាត់ដំបង', customer: 'ម៉ៅ ចន្ថា', phone: '077 321 654', item: 'បញ្ចាំប្លង់ដីឡូតិ៍ ១០x២០ម', amount: 12200, rate: 1.8, term: 12, dueDate: '2026-12-25', status: 'កំពុងដំណើរការ', isUnredeemed: false, photo: 'https://placehold.co/400x260/e2e8f0/334155?text=Land+Title+Asset' }
+        ];
+
+        let accountingTransactions = [
+            { date: '2026-12-06', desc: 'ទទួលការប្រាក់កម្ចីប្រចាំខែ (LON-005)', branch: 'សាខាភ្នំពេញ (កណ្តាល)', type: 'income', amount: 216.00 },
+            { date: '2026-12-05', desc: 'សេវារដ្ឋបាលចេញសំបុត្របញ្ចាំមាស (GLD-001)', branch: 'សាខាភ្នំពេញ (កណ្តាល)', type: 'income', amount: 64.00 },
+            { date: '2026-12-04', desc: 'ចំណាយថ្លៃជួលការិយាល័យ និងអគ្គិសនី', branch: 'សាខាសៀមរាប', type: 'expense', amount: 450.00 },
+            { date: '2026-12-03', desc: 'ចំណេញពីការលក់ទ្រព្យបញ្ចាំមិនបានលោះ', branch: 'សាខាបាត់ដំបង', type: 'income', amount: 380.00 }
+        ];
+
+        const branchesData = [
+            { name: 'សាខាភ្នំពេញ (កណ្តាល)', manager: 'លោក ហេង សុខា', staffCount: 8, capital: '$35,000', status: 'ដំណើរការធម្មតា' },
+            { name: 'សាខាសៀមរាប', manager: 'កញ្ញា លី ណារី', staffCount: 5, capital: '$15,000', status: 'ដំណើរការធម្មតា' },
+            { name: 'សាខាបាត់ដំបង', manager: 'លោក ម៉ៅ ពិសិដ្ឋ', staffCount: 4, capital: '$12,000', status: 'ដំណើរការធម្មតា' }
+        ];
+
+        const staffData = [
+            { name: 'Admin (Super User)', role: 'អ្នកគ្រប់គ្រងប្រព័ន្ធទូទៅ', branch: 'គ្រប់សាខា', permissions: 'សិទ្ធិពេញលេញ (Full Access)' },
+            { name: 'សុខ ចាន់នី', role: 'បេឡាករ & អ្នកផ្តល់កម្ចី', branch: 'សាខាភ្នំពេញ (កណ្តាល)', permissions: 'បង្កើតកុងត្រា / ទទួលប្រាក់' },
+            { name: 'កែវ វិបុល', role: 'មន្ត្រីឥណទាន (CO)', branch: 'សាខាសៀមរាប', permissions: 'វាយតម្លៃទ្រព្យ / ប្រមូលប្រាក់' },
+            { name: 'ជា សុភាព', role: 'បេឡាករ', branch: 'សាខាបាត់ដំបង', permissions: 'ចេញវិក្កយបត្រ / បង់ប្រាក់' }
+        ];
+
+        let savingsGoalsData = [
+            { id: 'SAV-001', title: 'មូលនិធិបម្រុងពង្រីកដើមទុនកម្ចី', owner: 'គណនីស្ថាប័ន (Reserve Fund)', current: 8500, target: 10000, deadline: '2026-12-31', color: 'bg-pink-600' },
+            { id: 'SAV-002', title: 'គណនីសន្សំអតិថិជន - ចាន់ ស្រីនិច', owner: 'សមាជិកសន្សំប្រចាំខែ (ការប្រាក់ 6%/ឆ្នាំ)', current: 1800, target: 2500, deadline: '2027-06-30', color: 'bg-emerald-600' },
+            { id: 'SAV-003', title: 'គណនីសន្សំអតិថិជន - សុខ វណ្ណា', owner: 'សមាជិកសន្សំគោលដៅអាជីវកម្ម', current: 3200, target: 5000, deadline: '2027-09-15', color: 'bg-brand-600' }
+        ];
+
+        function getCategoryMeta(catId) {
+            return BUSINESS_TYPES.find(b => b.id === catId) || BUSINESS_TYPES[0];
+        }
+
+        // ==================== LOGIN & AUTHENTICATION ====================
+        function togglePassword() {
+            const pwd = document.getElementById('password');
+            const icon = document.getElementById('eye-icon');
+            if (!pwd) return;
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                if (icon) icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                pwd.type = 'password';
+                if (icon) icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+
+            if (user === 'admin' && pass === '123456') {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                initApp();
+                showToast('សូមស្វាគមន៍មកកាន់ សុវណ្ណភូមិ ហ្វាយនែន!', 'success');
+            } else {
+                showToast('ឈ្មោះគណនី ឬលេខសម្ងាត់មិនត្រឹមត្រូវ! (សាកល្បង: admin / 123456)', 'error');
+            }
+        });
+
+        // Populate Top Toolbar "បង្កើតទម្រង់កម្ចី" Drop-down List with all 9 types
+        function renderToolbarLoanTypesDropdown() {
+            const container = document.getElementById('toolbar-loan-types-list');
+            if (!container) return;
+            container.innerHTML = BUSINESS_TYPES.map(biz => `
+                <li role="option">
+                    <button type="button" onclick="selectToolbarLoanType('${biz.id}')"
+                        class="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 hover:bg-brand-50/80 text-left transition group">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-gradient-to-br ${biz.bgGradient} text-white flex items-center justify-center shrink-0 shadow-2xs">
+                                <i data-lucide="${biz.icon}" class="w-3.5 h-3.5"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-slate-800 group-hover:text-brand-700 truncate">${biz.name}</p>
+                                <p class="text-[10px] text-slate-400 truncate">${biz.enName}</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-brand-600 shrink-0"></i>
+                    </button>
+                </li>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function toggleCreateLoanDropdown() {
+            const menu = document.getElementById('create-loan-dropdown');
+            const arrow = document.getElementById('dropdown-arrow-icon');
+            if (!menu) return;
+            const isHidden = menu.classList.toggle('hidden');
+            if (arrow) {
+                arrow.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+            }
+        }
+
+        function selectToolbarLoanType(catId) {
+            const menu = document.getElementById('create-loan-dropdown');
+            const arrow = document.getElementById('dropdown-arrow-icon');
+            if (menu) menu.classList.add('hidden');
+            if (arrow) arrow.style.transform = 'rotate(0deg)';
+            openUnifiedModal(catId);
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const wrapper = document.getElementById('create-loan-dropdown-wrapper');
+            const menu = document.getElementById('create-loan-dropdown');
+            const arrow = document.getElementById('dropdown-arrow-icon');
+            if (wrapper && menu && !wrapper.contains(event.target)) {
+                menu.classList.add('hidden');
+                if (arrow) arrow.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        function logout() {
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            showToast('អ្នកបានចាកចេញពីកម្មវិធីដោយជោគជ័យ', 'info');
+        }
+
+        // ==================== SIDEBAR & NAVIGATION ====================
+        function toggleMobileSidebar(show) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (show) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        const pageTitles = {
+            dashboard: 'ផ្ទាំងគ្រប់គ្រងទូទៅ (All-in-One)',
+            'business-hub': 'បញ្ជីប្រាក់កម្ចី & កិច្ចសន្យាទាំង ៩ ផ្នែក',
+            collateral: 'គ្រប់គ្រងទ្រព្យបញ្ចាំ រូបភាព & ទ្រព្យមិនបានលោះ',
+            overdue: 'តាមដានកិច្ចសន្យាដល់កំណត់ & ហួសកំណត់',
+            customers: 'បញ្ជីព័ត៌មានអតិថិជន',
+            repayments: 'តាមដានការបង់ប្រាក់ រំលស់ & ផ្តាច់មុនកំណត់',
+            accounting: 'ចំណាយប្រតិបត្តិការផ្សេងៗ & ចំណូល',
+            savings: 'សន្សំលុយ / គោលដៅហិរញ្ញវត្ថុ',
+            reports: 'របាយការណ៍ហិរញ្ញវត្ថុ & ការវិភាគអាជីវកម្ម',
+            'branches-staff': 'អ្នកផ្តល់កម្ចី បេឡាករ មន្ត្រីឥណទាន & សាខា',
+            settings: 'កំណត់ប្រព័ន្ធ (System Settings)',
+            calculator: 'គណនាប្រាក់កម្ចី & ការប្រាក់'
+        };
+
+        function switchBranch(branchVal) {
+            selectedBranch = branchVal;
+            refreshAllViews();
+            showToast(`ប្តូរទិន្នន័យទៅកាន់៖ ${branchVal === 'all' ? 'គ្រប់សាខាទាំងអស់' : branchVal}`, 'info');
+        }
+
+        function getFilteredContracts() {
+            if (selectedBranch === 'all') return contractsData;
+            return contractsData.filter(c => c.branch === selectedBranch);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            document.getElementById('page-title').textContent = pageTitles[tabId] || 'ផ្ទាំងគ្រប់គ្រងទូទៅ';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.getAttribute('data-tab') === tabId) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-brand-600 text-white shadow-md shadow-brand-600/20';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition';
+                }
+            });
+
+            toggleMobileSidebar(false);
+        }
+
+        function openBusinessHub(categoryId = 'all') {
+            currentHubCategory = categoryId;
+            switchTab('business-hub');
+            renderBusinessHub();
+        }
+
+        function renderBusinessHub(searchFilter = '') {
+            const pillsContainer = document.getElementById('hub-filter-pills');
+            pillsContainer.innerHTML = `
+                <button onclick="setHubFilter('all')" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${currentHubCategory === 'all' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>ទាំងអស់ (${contractsData.length})</span>
+                </button>
+            `;
+
+            BUSINESS_TYPES.forEach(biz => {
+                const isActive = currentHubCategory === biz.id;
+                const count = contractsData.filter(c => c.categoryId === biz.id).length;
+                pillsContainer.innerHTML += `
+                    <button onclick="setHubFilter('${biz.id}')" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${isActive ? `bg-gradient-to-r ${biz.bgGradient} text-white shadow-sm` : `${biz.lightBg} ${biz.textColor} hover:opacity-80`}">
+                        <i data-lucide="${biz.icon}" class="w-4 h-4"></i>
+                        <span>${biz.name} (${count})</span>
+                    </button>
+                `;
+            });
+
+            // Update Header Info
+            if (currentHubCategory === 'all') {
+                document.getElementById('hub-selected-title').textContent = 'ប្រតិបត្តិការទាំងអស់ (All 9 Service Types)';
+                document.getElementById('hub-selected-desc').textContent = 'បង្ហាញទិន្នន័យរួមបញ្ចូលគ្នាពីគ្រប់ផ្នែកសេវាកម្មទាំង ៩';
+            } else {
+                const meta = getCategoryMeta(currentHubCategory);
+                document.getElementById('hub-selected-title').textContent = `${meta.name} (${meta.enName})`;
+                document.getElementById('hub-selected-desc').textContent = meta.desc;
+            }
+
+            // Filter & Render Cards
+            const grid = document.getElementById('hub-records-grid');
+            grid.innerHTML = '';
+
+            const branchContracts = getFilteredContracts();
+            const filtered = branchContracts.filter(item => {
+                const matchesCat = currentHubCategory === 'all' || item.categoryId === currentHubCategory;
+                const matchesSearch = item.customer.toLowerCase().includes(searchFilter.toLowerCase()) ||
+                                      item.item.toLowerCase().includes(searchFilter.toLowerCase()) ||
+                                      item.id.toLowerCase().includes(searchFilter.toLowerCase());
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                        <p class="text-slate-500 text-sm">មិនទាន់មានទិន្នន័យនៅក្នុងផ្នែកនេះនៅឡើយទេ។ សូមចុចប៊ូតុង "បង្កើតកិច្ចសន្យាក្នុងផ្នែកនេះ" ដើម្បីបន្ថែម!</p>
+                    </div>
+                `;
+            } else {
+                filtered.forEach(item => {
+                    const meta = getCategoryMeta(item.categoryId);
+                    const printType = meta.group === 'pawn' ? 'pawn_contract' : 'loan_contract';
+                    grid.innerHTML += `
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg ${meta.badgeBg}">
+                                        <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
+                                        ${meta.name}
+                                    </span>
+                                    <span class="text-xs font-bold text-slate-400">${item.id}</span>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-base mb-1">${item.item}</h4>
+                                <p class="text-xs text-slate-500 mb-3 flex items-center gap-1.5">
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> ${item.customer} • ${item.phone}
+                                </p>
+                                <div class="p-3 bg-slate-50 rounded-xl space-y-1.5 text-sm mb-4">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">ទឹកប្រាក់សរុប៖</span>
+                                        <span class="font-bold ${meta.textColor}">$${item.amount.toLocaleString()}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">ការប្រាក់ & រយៈពេល៖</span>
+                                        <span class="text-slate-700 font-medium">${item.rate}%/ខែ (${item.term} ខែ)</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">សាខា៖</span>
+                                        <span class="text-xs font-semibold text-slate-600">${item.branch}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100">
+                                <button onclick="openPrintCenterModal('${printType}', '${item.id}')" class="py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-400"></i> បោះពុម្ព
+                                </button>
+                                <button onclick="renewContract('${item.id}')" class="py-2 bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white rounded-xl text-[11px] font-semibold transition">
+                                    បន្តកុងត្រា
+                                </button>
+                                <button onclick="openPrintCenterModal('early_settlement_2up', '${item.id}')" class="py-2 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white rounded-xl text-[11px] font-semibold transition">
+                                    ផ្តាច់/លោះ
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            lucide.createIcons();
+        }
+
+        function setHubFilter(catId) {
+            currentHubCategory = catId;
+            renderBusinessHub();
+        }
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderCustomers() {
+            const tbody = document.getElementById('customers-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            getFilteredContracts().forEach(c => {
+                const meta = getCategoryMeta(c.categoryId);
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 px-4 font-semibold text-slate-800">${c.customer}</td>
+                        <td class="py-3.5 px-4 text-slate-600">${c.phone}</td>
+                        <td class="py-3.5 px-4 text-slate-500 text-xs">${c.branch}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${meta.badgeBg}">
+                                <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
+                                ${meta.name}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-semibold">ល្អប្រសើរ (A+)</span>
+                        </td>
+                    </tr>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function renderRecentActivities() {
+            const container = document.getElementById('recent-activities');
+            if (!container) return;
+            container.innerHTML = getFilteredContracts().slice(0, 5).map(c => {
+                const meta = getCategoryMeta(c.categoryId);
+                return `
+                    <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-lg ${meta.lightBg} ${meta.textColor} flex items-center justify-center shrink-0">
+                                <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">${c.customer} (${c.id})</p>
+                                <p class="text-[11px] text-slate-500 truncate">${c.item}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 shrink-0">$${c.amount.toLocaleString()}</span>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function updateDashboardStats() {
+            const list = getFilteredContracts();
+            const loanSum = list.filter(c => getCategoryMeta(c.categoryId).group === 'loan').reduce((s, c) => s + c.amount, 0);
+            const pawnSum = list.filter(c => getCategoryMeta(c.categoryId).group === 'pawn').reduce((s, c) => s + c.amount, 0);
+            document.getElementById('stat-total-loans').textContent = `$${loanSum.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            document.getElementById('stat-total-pawn').textContent = `$${pawnSum.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            document.getElementById('stat-total-contracts').textContent = `${list.length} កិច្ចសន្យា`;
+        }
+
+        function closeContract(id) {
+            contractsData = contractsData.filter(c => c.id !== id);
+            refreshAllViews();
+            showToast(`កិច្ចសន្យា ${id} ត្រូវបានបិទបញ្ចប់ដោយជោគជ័យ!`, 'success');
+        }
+
+        function handleGlobalSearch(val) {
+            switchTab('business-hub');
+            renderBusinessHub(val);
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) {
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+            }
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) {
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+        }
+
+        function populateCategoryDropdown() {
+            const sel = document.getElementById('form-category');
+            if (!sel) return;
+            sel.innerHTML = BUSINESS_TYPES.map(b => `<option value="${b.id}">${b.name} (${b.enName})</option>`).join('');
+        }
+
+        // Handle Unified Contract Form Submission
+        document.getElementById('unified-contract-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const catId = document.getElementById('form-category').value;
+            const meta = getCategoryMeta(catId);
+            const customer = document.getElementById('form-customer').value;
+            const phone = document.getElementById('form-phone').value;
+            const item = document.getElementById('form-item').value;
+            const branch = document.getElementById('form-branch').value;
+            const amount = parseFloat(document.getElementById('form-amount').value);
+            const rate = parseFloat(document.getElementById('form-rate').value);
+            const term = parseInt(document.getElementById('form-term').value);
+
+            const photoInput = document.getElementById('form-photo');
+            let photoUrl = `https://placehold.co/400x260/e2e8f0/1e293b?text=${encodeURIComponent(meta.enName)}`;
+            if (photoInput.files && photoInput.files[0]) {
+                photoUrl = URL.createObjectURL(photoInput.files[0]);
+            }
+
+            const newId = `${catId.substring(0, 3).toUpperCase()}-00${contractsData.length + 1}`;
+            contractsData.unshift({
+                id: newId,
+                categoryId: catId,
+                branch: branch,
+                customer: customer,
+                phone: phone,
+                item: item,
+                amount: amount,
+                rate: rate,
+                term: term,
+                dueDate: '2027-01-06',
+                status: 'កំពុងដំណើរការ',
+                isUnredeemed: false,
+                photo: photoUrl
+            });
+
+            closeModal('unified-modal');
+            e.target.reset();
+            refreshAllViews();
+            showToast(`បានបង្កើតកិច្ចសន្យាថ្មី (${newId}) ក្នុងផ្នែក "${meta.name}" ដោយជោគជ័យ!`, 'success');
+        });
+
+        function openPrintCenterModal(templateType = 'pawn_contract', contractId = null) {
+            const contractSelect = document.getElementById('print-contract-select');
+            if (contractSelect) {
+                contractSelect.innerHTML = contractsData.map(c => {
+                    const m = getCategoryMeta(c.categoryId);
+                    return `<option value="${c.id}">${c.id} - ${c.customer} (${m.name} - $${c.amount})</option>`;
+                }).join('');
+                if (contractId) contractSelect.value = contractId;
+            }
+            const tplSelect = document.getElementById('print-template-select');
+            if (tplSelect && templateType) tplSelect.value = templateType;
+
+            renderPrintDocument();
+            openModal('print-center-modal');
+        }
+
+        function renderPrintDocument() {
+            const tplEl = document.getElementById('print-template-select');
+            const cidEl = document.getElementById('print-contract-select');
+            if (!tplEl || !cidEl) return;
+
+            const tpl = tplEl.value;
+            const cid = cidEl.value;
+            const c = contractsData.find(x => x.id === cid) || contractsData[0];
+            const meta = getCategoryMeta(c.categoryId);
+            const area = document.getElementById('print-area');
+            const monthlyInt = (c.amount * (c.rate / 100)).toFixed(2);
+            const monthlyTotal = ((c.amount / c.term) + parseFloat(monthlyInt)).toFixed(2);
+
+            if (tpl === 'pawn_contract' || tpl === 'loan_contract') {
+                const titleKh = tpl === 'pawn_contract' ? 'កិច្ចសន្យាបញ្ចាំទ្រព្យសម្បត្តិ (PAWN CONTRACT)' : 'កិច្ចសន្យាខ្ចីប្រាក់ (LOAN AGREEMENT)';
+                area.innerHTML = `
+                    <div class="space-y-5 text-sm leading-relaxed">
+                        <div class="text-center border-b-2 border-slate-800 pb-4">
+                            <h2 class="text-lg font-bold">ព្រះរាជាណាចក្រកម្ពុជា • ជាតិ សាសនា ព្រះមហាក្សត្រ</h2>
+                            <h3 class="text-base font-bold text-brand-700 mt-1">គ្រឹះស្ថាន សុវណ្ណភូមិ ហ្វាយនែន (${c.branch})</h3>
+                            <h1 class="text-xl font-bold mt-2 underline">${titleKh}</h1>
+                            <p class="text-xs text-slate-500 mt-1">លេខកិច្ចសន្យា៖ <b>${c.id}</b> | ប្រភេទ៖ <b>${meta.name}</b></p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div>
+                                <p class="font-bold underline mb-1">ភាគី "ក" (អ្នកផ្តល់កម្ចី/ទទួលបញ្ចាំ)៖</p>
+                                <p>ស្ថាប័ន៖ <b>សុវណ្ណភូមិ ហ្វាយនែន</b></p>
+                                <p>ទីតាំង៖ ${c.branch}</p>
+                            </div>
+                            <div>
+                                <p class="font-bold underline mb-1">ភាគី "ខ" (អតិថិជន/អ្នកបញ្ចាំ)៖</p>
+                                <p>ឈ្មោះ៖ <b>${c.customer}</b></p>
+                                <p>លេខទូរស័ព្ទ៖ <b>${c.phone}</b></p>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <p><b>ប្រការ ១៖</b> ភាគី "ខ" បានឯកភាពខ្ចីប្រាក់ / ដាក់បញ្ចាំទ្រព្យសម្បត្តិដូចខាងក្រោម៖</p>
+                            <ul class="list-disc pl-6 space-y-1">
+                                <li>បរិយាយទ្រព្យ / គោលបំណង៖ <b>${c.item}</b></li>
+                                <li>ចំនួនទឹកប្រាក់សរុប៖ <b>$${c.amount.toLocaleString()} USD</b></li>
+                                <li>អត្រាការប្រាក់៖ <b>${c.rate}% ក្នុង ១ ខែ</b> ($${monthlyInt}/ខែ)</li>
+                                <li>រយៈពេលកិច្ចសន្យា៖ <b>${c.term} ខែ</b> (ផុតកំណត់ថ្ងៃទី៖ <b>${c.dueDate}</b>)</li>
+                            </ul>
+                            <p><b>ប្រការ ២៖</b> ភាគី "ខ" សន្យាបង់ការប្រាក់ និងប្រាក់ដើមឱ្យបានទៀងទាត់តាមកាលកំណត់។ ក្នុងករណីហួសកំណត់លើសពី ១៥ ថ្ងៃ ដោយពុំមានការបន្តកិច្ចសន្យា ភាគី "ក" មានសិទ្ធិចាត់ចែងទ្រព្យបញ្ចាំតាមនីតិវិធីច្បាប់។</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-8 pt-10 text-center">
+                            <div>
+                                <p class="font-bold">ស្នាមមេដៃភាគី "ខ" (អតិថិជន)</p>
+                                <div class="h-20"></div>
+                                <p class="font-bold">${c.customer}</p>
+                            </div>
+                            <div>
+                                <p class="font-bold">តំណាងភាគី "ក" (អ្នកអនុម័ត)</p>
+                                <div class="h-20"></div>
+                                <p class="font-bold">សុវណ្ណភូមិ ហ្វាយនែន</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (tpl === 'payment_schedule') {
+                let rows = '';
+                let rem = c.amount;
+                const pPart = c.amount / c.term;
+                for (let i = 1; i <= c.term; i++) {
+                    rem = Math.max(0, rem - pPart);
+                    rows += `<tr class="border-b"><td class="p-2 text-center">${i}</td><td class="p-2 text-right">$${pPart.toFixed(2)}</td><td class="p-2 text-right">$${monthlyInt}</td><td class="p-2 text-right font-bold">$${monthlyTotal}</td><td class="p-2 text-right">$${rem.toFixed(2)}</td></tr>`;
+                }
+                area.innerHTML = `
+                    <div class="space-y-4 text-xs sm:text-sm">
+                        <div class="flex justify-between items-center border-b-2 border-slate-800 pb-3">
+                            <div>
+                                <h2 class="text-lg font-bold text-brand-700">តារាងកាលវិភាគបង់ប្រាក់ (PAYMENT SCHEDULE)</h2>
+                                <p class="text-xs text-slate-500">សុវណ្ណភូមិ ហ្វាយនែន • ${c.branch}</p>
+                            </div>
+                            <div class="text-right text-xs">
+                                <p>កុងត្រា៖ <b>${c.id}</b></p>
+                                <p>អតិថិជន៖ <b>${c.customer}</b> (${c.phone})</p>
+                            </div>
+                        </div>
+                        <table class="w-full border border-slate-300 text-xs">
+                            <thead class="bg-slate-100 border-b border-slate-300">
+                                <tr><th class="p-2">លើកទី</th><th class="p-2 text-right">ប្រាក់ដើម</th><th class="p-2 text-right">ការប្រាក់</th><th class="p-2 text-right">សរុបត្រូវបង់</th><th class="p-2 text-right">សមតុល្យនៅសល់</th></tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                const titles2Up = {
+                    pawn_ticket_2up: { kh: 'វិក្កយបត្របញ្ចាំទ្រព្យ (PAWN TICKET)', color: 'border-amber-600 text-amber-800' },
+                    payment_receipt_2up: { kh: 'បង្កាន់ដៃទទួលប្រាក់ (PAYMENT RECEIPT)', color: 'border-brand-600 text-brand-800' },
+                    early_settlement_2up: { kh: 'បង្កាន់ដៃផ្ដាច់កិច្ចសន្យាមុនកំណត់ (EARLY SETTLEMENT)', color: 'border-emerald-600 text-emerald-800' }
+                };
+                const info = titles2Up[tpl] || titles2Up.pawn_ticket_2up;
+                const copyBlock = (copyLabel) => `
+                    <div class="border-2 ${info.color} rounded-xl p-4 text-xs space-y-2 bg-white">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                            <div>
+                                <h4 class="font-bold text-sm">សុវណ្ណភូមិ ហ្វាយនែន (${c.branch})</h4>
+                                <p class="font-bold">${info.kh}</p>
+                            </div>
+                            <span class="px-2 py-0.5 bg-slate-100 rounded font-bold text-[10px]">${copyLabel}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <p>លេខកុងត្រា៖ <b>${c.id}</b></p>
+                            <p>កាលបរិច្ឆេទ៖ <b>2026-12-06</b></p>
+                            <p>អតិថិជន៖ <b>${c.customer}</b></p>
+                            <p>ទូរស័ព្ទ៖ <b>${c.phone}</b></p>
+                            <p class="col-span-2">ទ្រព្យ/បរិយាយ៖ <b>${c.item}</b></p>
+                            <p>ប្រាក់ដើម៖ <b>$${c.amount.toLocaleString()}</b></p>
+                            <p>ការប្រាក់/ត្រូវបង់៖ <b>$${tpl === 'early_settlement_2up' ? (c.amount + parseFloat(monthlyInt)).toFixed(2) : monthlyInt}</b></p>
+                        </div>
+                        <div class="flex justify-between pt-4 text-[11px] font-semibold">
+                            <span>ហត្ថលេខាអតិថិជន៖ ......................</span>
+                            <span>បេឡាករទទួលប្រាក់៖ ......................</span>
+                        </div>
+                    </div>
+                `;
+                area.innerHTML = `
+                    <div class="space-y-4">
+                        ${copyBlock('ច្បាប់ទី ១៖ សម្រាប់អតិថិជន (CUSTOMER COPY)')}
+                        <div class="border-t-2 border-dashed border-slate-400 my-2 text-center text-[10px] text-slate-400">✂ កាត់តាមបន្ទាត់នេះ (2-Up Format)</div>
+                        ${copyBlock('ច្បាប់ទី ២៖ សម្រាប់រក្សាទុកក្នុងហាង (OFFICE COPY)')}
+                    </div>
+                `;
+            }
+        }
+
+        function updateFormLabels(catId) {
+            const meta = getCategoryMeta(catId);
+            document.getElementById('form-rate').value = meta.defaultRate;
+        }
+
+        function openUnifiedModal(defaultCatId = 'pawn_general') {
+            populateCategoryDropdown();
+            const validCat = defaultCatId === 'all' ? 'pawn_general' : defaultCatId;
+            document.getElementById('form-category').value = validCat;
+            updateFormLabels(validCat);
+            openModal('unified-modal');
+        }
+
+        function calculateSchedule() {
+            const amount = parseFloat(document.getElementById('calc-amount').value) || 0;
+            const rate = parseFloat(document.getElementById('calc-rate').value) || 0;
+            const months = parseInt(document.getElementById('calc-months').value) || 1;
+
+            const monthlyPrincipal = amount / months;
+            const monthlyInterest = amount * (rate / 100);
+            const monthlyTotal = monthlyPrincipal + monthlyInterest;
+            const totalInterest = monthlyInterest * months;
+            const totalPay = amount + totalInterest;
+
+            document.getElementById('calc-monthly').textContent = `$${monthlyTotal.toFixed(2)}`;
+            document.getElementById('calc-total-interest').textContent = `$${totalInterest.toFixed(2)}`;
+            document.getElementById('calc-total-pay').textContent = `$${totalPay.toFixed(2)}`;
+
+            const tbody = document.getElementById('calc-table-body');
+            tbody.innerHTML = '';
+            let rem = amount;
+            for (let i = 1; i <= months; i++) {
+                rem = Math.max(0, rem - monthlyPrincipal);
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 font-medium">ខែទី ${i}</td>
+                        <td class="py-2 px-3">$${monthlyPrincipal.toFixed(2)}</td>
+                        <td class="py-2 px-3 text-amber-600">$${monthlyInterest.toFixed(2)}</td>
+                        <td class="py-2 px-3 font-bold text-slate-800">$${monthlyTotal.toFixed(2)}</td>
+                        <td class="py-2 px-3 text-slate-500">$${rem.toFixed(2)}</td>
+                    </tr>
+                `;
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in flex items-center gap-2`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function renderRepayments() {
+            const list = document.getElementById('repayments-list');
+            list.innerHTML = '';
+
+            getFilteredContracts().forEach(c => {
+                const monthlyInterest = c.amount * (c.rate / 100);
+                const monthlyInstallment = (c.amount / c.term) + monthlyInterest;
+                const meta = getCategoryMeta(c.categoryId);
+
+                list.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl ${meta.lightBg} ${meta.textColor} flex items-center justify-center font-bold shrink-0">
+                                <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="font-bold text-slate-800">${c.customer}</h4>
+                                    <span class="text-xs px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md font-bold">${c.id}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded-md font-semibold ${meta.badgeBg}">${meta.name}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">${c.item} • ថ្ងៃកំណត់៖ <b>${c.dueDate}</b></p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 border-t lg:border-t-0 pt-3 lg:pt-0">
+                            <div class="text-left sm:text-right mr-2">
+                                <span class="text-[11px] text-slate-400 block">ការប្រាក់: $${monthlyInterest.toFixed(2)} | រំលស់: $${monthlyInstallment.toFixed(2)}</span>
+                                <span class="text-sm font-bold text-slate-800">ដើមនៅសល់៖ $${c.amount.toLocaleString()}</span>
+                            </div>
+                            <button onclick="recordInterestPayment('${c.id}', ${monthlyInterest})" class="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold shadow-xs transition">
+                                បង់ការ/រំលស់
+                            </button>
+                            <button onclick="openPrintCenterModal('payment_receipt_2up', '${c.id}')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Receipt 2-Up
+                            </button>
+                            <button onclick="openPrintCenterModal('early_settlement_2up', '${c.id}')" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white rounded-xl text-xs font-semibold transition">
+                                ផ្តាច់មុនកំណត់
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        // ==================== COLLATERAL, PHOTOS & UNREDEEMED ASSETS ====================
+        function filterCollateralView(mode) {
+            collateralFilterMode = mode;
+            document.getElementById('btn-col-active').className = mode === 'active'
+                ? 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition'
+                : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            document.getElementById('btn-col-unredeemed').className = mode === 'unredeemed'
+                ? 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-xs transition'
+                : 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 transition';
+            renderCollateralGallery();
+        }
+
+        function renderCollateralGallery() {
+            const grid = document.getElementById('collateral-gallery-grid');
+            grid.innerHTML = '';
+
+            const items = getFilteredContracts().filter(c => collateralFilterMode === 'unredeemed' ? c.isUnredeemed : !c.isUnredeemed);
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">មិនមានទ្រព្យបញ្ចាំនៅក្នុងប្រភេទនេះទេ។</div>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const meta = getCategoryMeta(item.categoryId);
+                grid.innerHTML += `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-44 bg-slate-100 overflow-hidden">
+                                <img src="${item.photo}" alt="${item.item}" class="w-full h-full object-cover">
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900/80 text-white backdrop-blur-xs">${item.id}</span>
+                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold ${item.isUnredeemed ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">
+                                    ${item.isUnredeemed ? 'ទ្រព្យមិនបានលោះ' : 'កំពុងរក្សាទុក'}
+                                </span>
+                            </div>
+                            <div class="p-4">
+                                <span class="text-[11px] font-bold ${meta.textColor} flex items-center gap-1 mb-1">
+                                    <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i> ${meta.name}
+                                </span>
+                                <h4 class="font-bold text-slate-800 text-base mb-1">${item.item}</h4>
+                                <p class="text-xs text-slate-500 mb-3">ម្ចាស់ទ្រព្យ៖ <b>${item.customer}</b> (${item.phone})</p>
+                                <div class="flex justify-between text-xs bg-slate-50 p-2.5 rounded-xl">
+                                    <span class="text-slate-500">តម្លៃបញ្ចាំ/កម្ចី៖ <b class="text-slate-800">$${item.amount.toLocaleString()}</b></span>
+                                    <span class="text-slate-500">ផុតកំណត់៖ <b>${item.dueDate}</b></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 flex gap-2">
+                            ${!item.isUnredeemed ? `
+                                <button onclick="redeemCollateral('${item.id}')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition">លោះទ្រព្យវិញ</button>
+                                <button onclick="markAsUnredeemed('${item.id}')" class="flex-1 py-2 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white rounded-xl text-xs font-semibold transition">ដាក់ជាទ្រព្យរឹបអូស</button>
+                            ` : `
+                                <button onclick="sellUnredeemedAsset('${item.id}')" class="w-full py-2 bg-slate-900 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold transition">លក់ទ្រព្យបញ្ចាំចេញ (Liquidate)</button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function redeemCollateral(id) {
+            closeContract(id);
+            showToast(`អតិថិជនបានលោះទ្រព្យបញ្ចាំ ${id} ត្រឡប់ទៅវិញដោយជោគជ័យ!`, 'success');
+        }
+
+        function markAsUnredeemed(id) {
+            const c = contractsData.find(x => x.id === id);
+            if (c) {
+                c.isUnredeemed = true;
+                c.status = 'មិនបានលោះ (រឹបអូស)';
+                refreshAllViews();
+                showToast(`បានផ្ទេរ ${id} ទៅកាន់បញ្ជីទ្រព្យបញ្ចាំមិនបានលោះ!`, 'info');
+            }
+        }
+
+        function sellUnredeemedAsset(id) {
+            const c = contractsData.find(x => x.id === id);
+            if (c) {
+                accountingTransactions.unshift({
+                    date: '2026-12-06',
+                    desc: `លក់ទ្រព្យបញ្ចាំមិនបានលោះ (${c.item})`,
+                    branch: c.branch,
+                    type: 'income',
+                    amount: c.amount * 1.15
+                });
+                closeContract(id);
+                showToast(`បានលក់ទ្រព្យ ${id} និងកត់ត្រាចំណូលចូលសាច់ប្រាក់រួចរាល់!`, 'success');
+            }
+        }
+
+        // ==================== DUE & OVERDUE TRACKING ====================
+        function renderOverdueList() {
+            const container = document.getElementById('overdue-list-container');
+            container.innerHTML = '';
+
+            const dueItems = getFilteredContracts().filter(c => c.status.includes('កំណត់') || c.isUnredeemed);
+            dueItems.forEach(item => {
+                const isOverdue = item.status.includes('ហួសកំណត់') || item.isUnredeemed;
+                container.innerHTML += `
+                    <div class="bg-white p-5 rounded-2xl border-l-4 ${isOverdue ? 'border-l-rose-600' : 'border-l-amber-500'} border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isOverdue ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${item.status}</span>
+                                <span class="text-xs font-bold text-slate-500">${item.id} • ${item.branch}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-base">${item.customer} (${item.phone})</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">ទ្រព្យ/កម្ចី៖ ${item.item} • ទឹកប្រាក់៖ <b>$${item.amount.toLocaleString()}</b> • ថ្ងៃកំណត់៖ <b>${item.dueDate}</b></p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="renewContract('${item.id}')" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold transition">បន្តកិច្ចសន្យា (Renew)</button>
+                            <button onclick="openPrintCenterModal('pawn_ticket_2up', '${item.id}')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">បោះពុម្ពវិក្កយបត្រ</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renewContract(id) {
+            const c = contractsData.find(x => x.id === id);
+            if (c) {
+                c.status = 'កំពុងដំណើរការ (បានបន្ត)';
+                c.dueDate = '2027-01-06';
+                refreshAllViews();
+                showToast(`បានបន្តកិច្ចសន្យា ${id} រយៈពេល ១ ខែបន្ថែមដោយជោគជ័យ!`, 'success');
+            }
+        }
+
+        function recordInterestPayment(id, interestAmt) {
+            const c = contractsData.find(x => x.id === id);
+            if (c) {
+                accountingTransactions.unshift({
+                    date: '2026-12-06',
+                    desc: `ទទួលប្រាក់បង់ការប្រាក់/រំលស់ (${c.id} - ${c.customer})`,
+                    branch: c.branch,
+                    type: 'income',
+                    amount: interestAmt
+                });
+                renderAccounting();
+                showToast(`បានកត់ត្រាការបង់ប្រាក់ $${interestAmt.toFixed(2)} សម្រាប់ ${id}!`, 'success');
+            }
+        }
+
+        // ==================== ACCOUNTING, BRANCHES & STAFF RENDER ====================
+        function renderAccounting() {
+            const tbody = document.getElementById('accounting-table-body');
+            tbody.innerHTML = '';
+
+            let incomeSum = 6180;
+            let expenseSum = 1470;
+
+            accountingTransactions.forEach(tx => {
+                if (tx.type === 'income') incomeSum += tx.amount;
+                else expenseSum += tx.amount;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 text-slate-500 text-xs">${tx.date}</td>
+                        <td class="py-3 px-4 font-medium text-slate-800">${tx.desc}</td>
+                        <td class="py-3 px-4 text-xs text-slate-500">${tx.branch}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded-md text-xs font-semibold ${tx.type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                                ${tx.type === 'income' ? 'ចំណូល' : 'ចំណាយ'}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-bold ${tx.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${tx.type === 'income' ? '+' : '-'}$${tx.amount.toFixed(2)}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('acc-total-income').textContent = `+$${incomeSum.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            document.getElementById('acc-total-expense').textContent = `-$${expenseSum.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            document.getElementById('acc-cash-balance').textContent = `$${(43830 + incomeSum - expenseSum).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        }
+
+        document.getElementById('accounting-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const type = document.getElementById('acc-type').value;
+            const desc = document.getElementById('acc-desc').value;
+            const amount = parseFloat(document.getElementById('acc-amount').value);
+
+            accountingTransactions.unshift({
+                date: '2026-12-06',
+                desc: desc,
+                branch: selectedBranch === 'all' ? 'សាខាភ្នំពេញ (កណ្តាល)' : selectedBranch,
+                type: type,
+                amount: amount
+            });
+
+            renderAccounting();
+            e.target.reset();
+            showToast('បានកត់ត្រាប្រតិបត្តិការសាច់ប្រាក់ដោយជោគជ័យ!', 'success');
+        });
+
+        function renderBranchesAndStaff() {
+            document.getElementById('branches-list').innerHTML = branchesData.map(b => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm">${b.name}</h4>
+                        <p class="text-xs text-slate-500">ប្រធានសាខា៖ ${b.manager} • បុគ្គលិក៖ ${b.staffCount} នាក់</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-brand-600 block">ដើមទុន: ${b.capital}</span>
+                        <span class="text-[11px] text-emerald-600 font-semibold">${b.status}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('staff-list').innerHTML = staffData.map(s => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm">${s.name}</h4>
+                        <p class="text-xs text-slate-500">${s.role} • ${s.branch}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-semibold">
+                        ${s.permissions}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // ==================== SAVINGS & GOALS + SETTINGS ====================
+        function renderSavingsGoals() {
+            const grid = document.getElementById('savings-goals-grid');
+            if (!grid) return;
+            grid.innerHTML = savingsGoalsData.map(g => {
+                const pct = Math.min(100, Math.round((g.current / g.target) * 100));
+                return `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700">${g.id}</span>
+                                <span class="text-xs font-bold text-slate-500">គោលដៅ៖ ${g.deadline}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-base mb-1">${g.title}</h4>
+                            <p class="text-xs text-slate-500 mb-4">${g.owner}</p>
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs font-semibold">
+                                    <span class="text-slate-600">សន្សំបាន៖ $${g.current.toLocaleString()}</span>
+                                    <span class="text-pink-600">${pct}% / $${g.target.toLocaleString()}</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full ${g.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="depositToGoal('${g.id}')" class="w-full py-2 bg-slate-900 hover:bg-pink-600 text-white rounded-xl text-xs font-semibold transition">
+                            + ដាក់ប្រាក់សន្សំបន្ថែម ($250)
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function depositToGoal(id) {
+            const g = savingsGoalsData.find(x => x.id === id);
+            if (g) {
+                g.current += 250;
+                renderSavingsGoals();
+                showToast(`បានដាក់ប្រាក់សន្សំ $250.00 ចូលទៅក្នុង ${g.id} ដោយជោគជ័យ!`, 'success');
+            }
+        }
+
+        function addNewSavingsGoal() {
+            savingsGoalsData.unshift({
+                id: `SAV-00${savingsGoalsData.length + 1}`,
+                title: 'គោលដៅសន្សំប្រាក់ថ្មីប្រចាំឆ្នាំ',
+                owner: 'អតិថិជនសមាជិកថ្មី',
+                current: 500,
+                target: 3000,
+                deadline: '2027-12-31',
+                color: 'bg-indigo-600'
+            });
+            renderSavingsGoals();
+            showToast('បានបង្កើតគោលដៅសន្សំថ្មីរួចរាល់!', 'success');
+        }
+
+        document.getElementById('system-settings-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showToast('បានរក្សាទុកការកំណត់ប្រព័ន្ធដោយជោគជ័យ!', 'success');
+        });
+
+        function refreshAllViews() {
+            renderBusinessHub();
+            renderCollateralGallery();
+            renderOverdueList();
+            renderCustomers();
+            renderRepayments();
+            renderAccounting();
+            renderBranchesAndStaff();
+            renderSavingsGoals();
+            renderRecentActivities();
+            updateDashboardStats();
+        }
+
+        // ==================== CHART INITIALIZATION ====================
+        let financeChartInstance = null;
+        let portfolioPieChartInstance = null;
+
+        function initChart() {
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            if (financeChartInstance) financeChartInstance.destroy();
+
+            financeChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'],
+                    datasets: [
+                        {
+                            label: 'ឥណទាន & បង់រំលស់ ($)',
+                            data: [22000, 26500, 24000, 31000, 33000, 35000],
+                            backgroundColor: '#2563eb',
+                            borderRadius: 8,
+                        },
+                        {
+                            label: 'បញ្ចាំ & ទិញលក់ទ្រព្យ ($)',
+                            data: [11000, 13200, 12800, 15500, 17900, 19250],
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 8,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: '"Kantumruy Pro", sans-serif' } }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            const pieCtx = document.getElementById('portfolioPieChart').getContext('2d');
+            if (portfolioPieChartInstance) portfolioPieChartInstance.destroy();
+            portfolioPieChartInstance = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['បញ្ចាំមាស & អលង្ការ', 'បញ្ចាំម៉ូតូ & រថយន្ត', 'ប្រាក់កម្ចី & ខ្នាតតូច', 'បង់រំលស់', 'ទិញលក់ & បញ្ចាំទ្រព្យ'],
+                    datasets: [{
+                        data: [3200, 2900, 20500, 14500, 13150],
+                        backgroundColor: ['#f59e0b', '#e11d48', '#2563eb', '#7c3aed', '#334155'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { font: { family: '"Kantumruy Pro", sans-serif', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize all views once logged in
+        function initApp() {
+            populateCategoryDropdown();
+            renderToolbarLoanTypesDropdown();
+            refreshAllViews();
+            calculateSchedule();
+            initChart();
+        }
+    </script>
+</body>
+</html>
