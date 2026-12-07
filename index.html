@@ -8269,82 +8269,129 @@
       }
     }
 
-    // ==================== INITIALIZATION ====================
-    function initAppData() {
-      try {
-        ensureLendersList();
-        ensureSavingsLedger();
-        setTheme(appState.settings.theme || 'light');
-        syncSettingsFormInputs();
-        applyBrandingSettings();
-        setupIndependentScrollLock();
-        renderBranchesSettings();
-        renderDashboard();
-        renderLoansTable();
-        populateCreateLoanDropdowns();
-        recalcCreateLoanSummary();
-        runLoanCalculator();
-        renderRepaymentsTable();
-        renderSavingsPage();
-        renderCustomersTable();
-        renderOfficersTable();
-        renderLendersTable();
-        renderExpensesTable();
-        renderReportsTable();
-        navigateTo('dashboard');
-      } catch (err) {
-        console.error('Init error:', err);
+   // ==================== CLOUD DATABASE (FIREBASE FIRESTORE REAL-TIME SYNC) ====================
+const FIREBASE_CONFIG = {
+  apiKey: "បញ្ចូល_API_KEY_របស់អ្នកនៅទីនេះ",
+  authDomain: "បញ្ចូល_PROJECT_ID.firebaseapp.com",
+  projectId: "បញ្ចូល_PROJECT_ID_របស់អ្នក",
+  storageBucket: "បញ្ចូល_PROJECT_ID.appspot.com",
+  messagingSenderId: "បញ្ចូល_SENDER_ID",
+  appId: "បញ្ចូល_APP_ID"
+};
+
+let cloudDb = null;
+let cloudDocRef = null;
+let isApplyingCloudUpdate = false;
+let lastCloudTimestamp = 0;
+
+async function initCloudDatabaseSync() {
+  if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.includes("បញ្ចូល_")) {
+    console.info("Cloud Sync: កំពុងប្រើ LocalStorage បណ្តោះអាសន្ន");
+    return;
+  }
+
+  try {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+    const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+
+    const fbApp = initializeApp(FIREBASE_CONFIG);
+    cloudDb = getFirestore(fbApp);
+    cloudDocRef = doc(cloudDb, "vireaksal_system", "vireaksal_main_db");
+
+    onSnapshot(cloudDocRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const remoteData = snapshot.data();
+        if (remoteData && remoteData.payload && remoteData.updatedAt > lastCloudTimestamp) {
+          isApplyingCloudUpdate = true;
+          lastCloudTimestamp = remoteData.updatedAt;
+          appState = sanitizeAndMigrateState(JSON.parse(remoteData.payload));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+          if (!document.getElementById('main-app').classList.contains('hidden')) {
+            applyBrandingSettings();
+            renderDashboard();
+            renderLoansTable();
+            renderRepaymentsTable();
+            renderSavingsPage();
+            renderCustomersTable();
+            renderOfficersTable();
+            renderLendersTable();
+            renderExpensesTable();
+            renderReportsTable();
+          }
+          isApplyingCloudUpdate = false;
+        }
+      } else {
+        pushStateToCloud();
       }
+    });
+  } catch (err) {
+    console.error("Firebase init failed:", err);
+  }
+}
+
+async function pushStateToCloud() {
+  if (!cloudDocRef || isApplyingCloudUpdate) return;
+  try {
+    const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+    const nowTs = Date.now();
+    lastCloudTimestamp = nowTs;
+    await setDoc(cloudDocRef, {
+      payload: JSON.stringify(appState),
+      updatedAt: nowTs,
+      shopName: appState.settings?.orgKh || "ហាងបញ្ចាំ វីរៈសាល"
+    });
+  } catch (err) {
+    console.warn("Push to cloud warning:", err);
+  }
+}
+
+const _originalSaveState = saveState;
+saveState = function(immediate = false) {
+  _originalSaveState(immediate);
+  if (!isApplyingCloudUpdate) {
+    clearTimeout(window._cloudPushTimer);
+    window._cloudPushTimer = setTimeout(() => {
+      pushStateToCloud();
+    }, immediate ? 50 : 400);
+  }
+};
+
+// ==================== INITIALIZATION ====================
+function initAppData() {
+  try {
+    ensureLendersList();
+    ensureSavingsLedger();
+    setTheme(appState.settings.theme || 'light');
+    syncSettingsFormInputs();
+    applyBrandingSettings();
+    setupIndependentScrollLock();
+    renderBranchesSettings();
+    renderDashboard();
+    renderLoansTable();
+    populateCreateLoanDropdowns();
+    recalcCreateLoanSummary();
+    runLoanCalculator();
+    renderRepaymentsTable();
+    renderSavingsPage();
+    renderCustomersTable();
+    renderOfficersTable();
+    renderLendersTable();
+    renderExpensesTable();
+    renderReportsTable();
+    navigateTo('dashboard');
+  } catch (err) {
+    console.error('Init error:', err);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  applyBrandingSettings();
+  initCloudDatabaseSync();
+  try {
+    localStorage.removeItem(STORAGE_KEY + '_session');
+    const savedUser = localStorage.getItem(STORAGE_KEY + '_last_user');
+    if (savedUser) {
+      document.getElementById('login-username').value = savedUser;
     }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      applyBrandingSettings();
-      // បង្ហាញផ្ទាំង Login ជាមុនសិនជានិច្ច ដើម្បីតម្រូវឱ្យបញ្ចូល Password មុនចូលប្រើប្រាស់
-      try {
-        localStorage.removeItem(STORAGE_KEY + '_session');
-        const savedUser = localStorage.getItem(STORAGE_KEY + '_last_user');
-        if (savedUser) {
-          document.getElementById('login-username').value = savedUser;
-        }
-        document.getElementById('login-password').value = '123456';
-      } catch (e) {}
-
-      // ពិនិត្យ Auto Light/Dark Mode រៀងរាល់ ១ នាទី
-      setInterval(() => {
-        if (appState.settings && appState.settings.theme === 'auto') {
-          setTheme('auto');
-        }
-      }, 60000);
-
-      // សម្រួលទំហំក្រដាស A4 ស្វ័យប្រវត្តិពេលបង្វិលអេក្រង់ iPhone ឬប្តូរទំហំ Window
-      window.addEventListener('resize', () => {
-        fitA4PreviewToScreen();
-        if (window.innerWidth >= 768) {
-          const backdrop = document.getElementById('mobile-sidebar-backdrop');
-          if (backdrop) backdrop.classList.add('hidden');
-        }
-      }, { passive: true });
-    });
-
-    // ផ្លូវកាត់ Keyboard (ចុច ESC ដើម្បីបិទផ្ទាំង Modal យ៉ាងរហ័ស)
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeEditLoanModal();
-        closeConfirmDialog();
-        closeWordMiniToolbar();
-      }
-    });
-
-    // បិទ Word Mini Toolbar ពេលចុចនៅខាងក្រៅក្រដាស A4
-    document.addEventListener('click', (e) => {
-      const sheet = document.getElementById('a4-print-sheet');
-      const toolbar = document.getElementById('word-mini-toolbar');
-      if (toolbar && !toolbar.classList.contains('hidden')) {
-        if (sheet && !sheet.contains(e.target) && !toolbar.contains(e.target)) {
-          closeWordMiniToolbar();
-        }
-      }
-    });
-  </script>
-</body>
-</html>
+    const curUser = document.
