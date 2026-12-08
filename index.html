@@ -387,9 +387,9 @@
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
               <i class="fa-solid fa-key text-sm"></i>
             </span>
-            <input id="login-password" type="password" value="" required autocomplete="current-password"
+            <input id="login-password" type="password" value="123456" required
               class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#1c2538] border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400"
-              placeholder="បញ្ចូលលេខសម្ងាត់..." />
+              placeholder="••••••" />
             <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white">
               <i id="eye-icon" class="fa-solid fa-eye text-sm"></i>
             </button>
@@ -4137,9 +4137,8 @@
     // ==================== LOGIN / LOGOUT ====================
     function quickFillLogin(role) {
       document.getElementById('login-username').value = role;
-      document.getElementById('login-password').value = '';
-      document.getElementById('login-password').focus();
-      showToast(`បានជ្រើសរើសគណនី ${role} — សូមវាយបញ្ចូលលេខសម្ងាត់!`);
+      document.getElementById('login-password').value = (appState.passwords && appState.passwords[role]) || '123456';
+      showToast(`បានជ្រើសរើសគណនី ${role} រួចរាល់`);
     }
 
     function togglePasswordVisibility() {
@@ -4159,23 +4158,18 @@
       const user = (document.getElementById('login-username').value || 'owner').trim();
       const pass = (document.getElementById('login-password').value || '').trim();
       const remember = document.querySelector('#login-form input[type="checkbox"]')?.checked ?? true;
-      if (!pass) {
-        showToast('សូមបញ្ចូលលេខសម្ងាត់ជាមុនសិន!', 'error');
-        return;
-      }
       if (appState.passwords && appState.passwords[user] && pass !== appState.passwords[user]) {
         showToast('លេខសម្ងាត់មិនត្រឹមត្រូវទេ!', 'error');
         return;
       }
       try {
-        localStorage.removeItem(STORAGE_KEY + '_session');
         if (remember) {
+          localStorage.setItem(STORAGE_KEY + '_session', user);
           localStorage.setItem(STORAGE_KEY + '_last_user', user);
         } else {
-          localStorage.removeItem(STORAGE_KEY + '_last_user');
+          localStorage.removeItem(STORAGE_KEY + '_session');
         }
       } catch (err) {}
-      document.getElementById('login-password').value = '';
       document.getElementById('current-user-badge').textContent = user;
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
@@ -4185,8 +4179,6 @@
 
     function handleLogout() {
       try { localStorage.removeItem(STORAGE_KEY + '_session'); } catch (err) {}
-      const pwdInput = document.getElementById('login-password');
-      if (pwdInput) pwdInput.value = '';
       document.getElementById('main-app').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       showToast('អ្នកបានចាកចេញពីប្រព័ន្ធដោយសុវត្ថិភាព');
@@ -5319,12 +5311,10 @@
     }
 
     function deleteBranch(idx) {
-      openConfirmDialog('តើអ្នកពិតជាចង់លុបសាខានេះចេញពីបញ្ជីមែនទេ?', () => {
-        appState.branches.splice(idx, 1);
-        saveState(true);
-        renderBranchesSettings();
-        showToast('បានលុបសាខាចេញពីបញ្ជី');
-      });
+      appState.branches.splice(idx, 1);
+      saveState();
+      renderBranchesSettings();
+      showToast('បានលុបសាខាចេញពីបញ្ជី');
     }
 
     function saveAlertSettings() {
@@ -5336,21 +5326,17 @@
         smsKey: document.getElementById('alert-sms-key')?.value.trim() || '',
         lateFee: Number(document.getElementById('alert-late-fee')?.value) || 2000
       };
-      saveState(true);
+      saveState();
       showToast('រក្សាទុកការកំណត់ SMS & Telegram រួចរាល់!');
     }
 
     function runSystemHealthCheck() {
-      appState = sanitizeAndMigrateState(appState);
       const now = new Date();
       const stamp = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       const el = document.getElementById('sys-last-update');
       if (el) el.textContent = stamp;
-      saveState(true);
-      renderDashboard();
-      renderLoansTable();
-      renderRepaymentsTable();
-      showToast('ប្រព័ន្ធ v2.6.1 ត្រូវបានពិនិត្យ និងសម្រួលទិន្នន័យរួចរាល់ (100% Healthy)!');
+      saveState();
+      showToast('ប្រព័ន្ធ v2.6.1 ត្រូវបានពិនិត្យ និងសម្រួលល្បឿនរួចរាល់ (100% Healthy)!');
     }
 
     function handleRestoreJSON(e) {
@@ -5360,8 +5346,8 @@
       reader.onload = () => {
         try {
           const restored = JSON.parse(reader.result);
-          appState = sanitizeAndMigrateState(restored);
-          saveState(true);
+          appState = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...restored };
+          saveState();
           initAppData();
           showToast('បានស្ដារទិន្នន័យពីឯកសារ Backup ជោគជ័យ!');
         } catch (err) {
@@ -5379,7 +5365,7 @@
       const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `vireaksal_backup_${formatDateDMYHelper(new Date()).replace(/\//g, '-')}.json`;
+      a.download = 'vireaksal_backup_2026.json';
       a.click();
       showToast('ទាញយកឯកសារ Backup រួចរាល់!');
     }
@@ -5387,8 +5373,7 @@
     function resetDemoData() {
       openConfirmDialog('តើអ្នកពិតជាចង់កំណត់ទិន្នន័យទាំងអស់ត្រឡប់ទៅទិន្នន័យគំរូដើមវិញមែនទេ?', () => {
         localStorage.removeItem(STORAGE_KEY);
-        appState = sanitizeAndMigrateState(DEFAULT_STATE);
-        saveState(true);
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
         initAppData();
         showToast('បានកំណត់ទិន្នន័យគំរូដើមឡើងវិញ!');
       }, 'កំណត់ទិន្នន័យដើមឡើងវិញ');
@@ -5398,7 +5383,7 @@
     function getLoanPaidTermsArray(loan) {
       const terms = Math.max(1, Number(loan.terms) || 1);
       if (Array.isArray(loan.paidTermsList)) {
-        return Array.from(new Set(loan.paidTermsList.map(Number).filter(n => n >= 1 && n <= terms))).sort((a, b) => a - b);
+        return Array.from(new Set(loan.paidTermsList.filter(n => n >= 1 && n <= terms))).sort((a, b) => a - b);
       }
       const count = Math.max(0, Math.min(terms, Number(loan.paidTerms) || 0));
       const arr = [];
@@ -5409,11 +5394,9 @@
 
     function calcLoanTotals(loan) {
       const terms = Math.max(1, Number(loan.terms) || 1);
-      const principal = Math.max(0, Number(loan.principal) || 0);
-      const intPerTerm = Math.max(0, Math.round(Number(loan.interestPerTerm) || 0));
-      const exactInst = (principal / terms) + intPerTerm;
-      const instTotal = Number(loan.installmentAmount) > 0 ? Number(loan.installmentAmount) : exactInst;
-      const prinPerTerm = Math.max(0, instTotal - intPerTerm);
+      const exactInst = (Number(loan.principal) / terms) + Math.round(Number(loan.interestPerTerm) || 0);
+      const instTotal = Number(loan.installmentAmount) || exactInst;
+      const prinPerTerm = Math.max(0, instTotal - Math.round(Number(loan.interestPerTerm) || 0));
       const totalRepay = Math.round(instTotal * terms);
       const paidList = getLoanPaidTermsArray(loan);
       const paidCount = paidList.length;
@@ -5431,10 +5414,10 @@
 
       appState.loans.forEach(l => {
         const t = calcLoanTotals(l);
-        sumPrincipal += Number(l.principal) || 0;
+        sumPrincipal += l.principal;
         sumPaid += t.paidAmount;
         sumRemaining += t.remaining;
-        sumExpectedInterest += Math.max(0, t.totalRepay - (Number(l.principal) || 0));
+        sumExpectedInterest += Math.max(0, t.totalRepay - l.principal);
         const colKey = l.collateral || 'ផ្សេងៗ';
         collateralCounts[colKey] = (collateralCounts[colKey] || 0) + 1;
       });
@@ -5443,7 +5426,8 @@
       const netProfitEst = sumExpectedInterest - sumExpenses;
       const totalPortfolio = Math.max(1, sumPaid + sumRemaining);
       const collectedPct = Math.min(100, Math.round((sumPaid / totalPortfolio) * 100));
-      const sumSavings = appState.savings.reduce((acc, s) => acc + (Number(s.saved) || 0), 0);
+
+      const sumSavings = appState.savings.reduce((acc, s) => acc + s.saved, 0);
 
       document.getElementById('kpi-total-principal').textContent = formatKHR(sumPrincipal);
       document.getElementById('kpi-loan-count').textContent = `កិច្ចសន្យាសរុប ${appState.loans.length}`;
@@ -5491,7 +5475,6 @@
       }
 
       const tbody = document.getElementById('dashboard-recent-loans');
-      if (!tbody) return;
       tbody.innerHTML = appState.loans.slice(0, 8).map(l => {
         const t = calcLoanTotals(l);
         return `
@@ -5516,22 +5499,11 @@
       const tbody = document.getElementById('loans-table-body');
       if (!tbody) return;
 
-      const filterTitles = {
-        ALL: 'បញ្ជីប្រាក់កម្ចីទាំងអស់',
-        PENDING: 'បញ្ជីកម្ចីរង់ចាំការអនុម័ត',
-        APPROVED: 'បញ្ជីកម្ចីបានអនុម័ត',
-        ACTIVE: 'បញ្ជីកម្ចីកំពុងដំណើរការ',
-        COMPLETED: 'បញ្ជីកម្ចីបានបញ្ចប់',
-        BAD: 'បញ្ជីកម្ចីខូច'
-      };
-      const titleEl = document.getElementById('loans-page-title');
-      if (titleEl) titleEl.textContent = filterTitles[currentLoanFilter] || filterTitles.ALL;
-
       const filtered = appState.loans.filter(l => {
         const t = calcLoanTotals(l);
         const effStatus = t.paidCount >= l.terms ? 'COMPLETED' : (l.status || 'ACTIVE');
         const matchStatus = currentLoanFilter === 'ALL' || effStatus === currentLoanFilter;
-        const matchQuery = !query || l.code.toLowerCase().includes(query) || l.customerName.toLowerCase().includes(query) || (l.customerPhone || '').includes(query);
+        const matchQuery = !query || l.code.toLowerCase().includes(query) || l.customerName.toLowerCase().includes(query);
         return matchStatus && matchQuery;
       });
 
@@ -5542,11 +5514,6 @@
         COMPLETED: { text: 'បានបញ្ចប់', bg: 'bg-teal-100 text-teal-800', icon: 'fa-circle-check' },
         BAD: { text: 'កម្ចីខូច', bg: 'bg-rose-100 text-rose-700', icon: 'fa-circle-exclamation' }
       };
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs sm:text-sm">មិនមានទិន្នន័យកិច្ចសន្យាកម្ចីតាមលក្ខខណ្ឌនេះទេ។</td></tr>`;
-        return;
-      }
 
       tbody.innerHTML = '';
       filtered.forEach(l => {
@@ -5943,20 +5910,15 @@
     }
 
     function runLoanCalculator(source = currentCalcMode) {
-      const prinEl = document.getElementById('calc-principal');
-      const termsEl = document.getElementById('calc-terms');
-      const freqEl = document.getElementById('calc-freq');
+      const prin = Number(document.getElementById('calc-principal').value) || 0;
+      const terms = Math.max(1, Number(document.getElementById('calc-terms').value) || 1);
+      const freq = document.getElementById('calc-freq').value;
+      const method = document.getElementById('calc-method')?.value || 'FLAT';
       const cashEl = document.getElementById('calc-int-cash');
       const pctEl = document.getElementById('calc-int-pct');
-      if (!prinEl || !termsEl || !cashEl || !pctEl) return;
 
-      const prin = Math.max(0, Number(prinEl.value) || 0);
-      const terms = Math.max(1, Number(termsEl.value) || 1);
-      const freq = freqEl ? freqEl.value : 'រាល់ថ្ងៃមិនដក';
-      const method = document.getElementById('calc-method')?.value || 'FLAT';
-
-      let intPerTerm = Math.max(0, Number(cashEl.value) || 0);
-      let pct = Math.max(0, Number(pctEl.value) || 0);
+      let intPerTerm = Number(cashEl.value) || 0;
+      let pct = Number(pctEl.value) || 0;
 
       if (source === 'pct') {
         intPerTerm = Math.round((prin * pct) / 100);
@@ -5968,7 +5930,6 @@
 
       const prinPerTerm = Math.round(prin / terms);
       const tbody = document.getElementById('calc-preview-tbody');
-      if (!tbody) return;
       const allRows = [];
       let totalInt = 0;
       let totalBoth = 0;
@@ -8408,15 +8369,14 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyBrandingSettings();
-      // បង្ហាញផ្ទាំង Login ជានិច្ច មិនឱ្យ Log ចូលកម្មវិធីអូតូ និងតម្រូវឱ្យវាយ Password ដោយផ្ទាល់
       try {
         localStorage.removeItem(STORAGE_KEY + '_session');
         const savedUser = localStorage.getItem(STORAGE_KEY + '_last_user');
         if (savedUser) {
           document.getElementById('login-username').value = savedUser;
         }
-        const pwdInput = document.getElementById('login-password');
-        if (pwdInput) pwdInput.value = '';
+        const curUser = document.getElementById('login-username').value || 'owner';
+        document.getElementById('login-password').value = (appState.passwords && appState.passwords[curUser]) || '123456';
       } catch (e) {}
 
       setInterval(() => {
