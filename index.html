@@ -8431,8 +8431,9 @@ const firebaseConfig = {
   appId: "1:962325876299:web:a8421375be1dfd8ee647ce",
   measurementId: "G-NNHHHFS60K"
 };const db = getFirestore(app):
-const querySnapshot=await getDocs(collection,db,'items'
-querySnapshot.forEach((doc) => {console.log(doc.id, doc.data());});
+onSnapshot(collection(db, ‘items’), (querySnapshot) => {
+console.log(doc.id, doc.data());
+});
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
