@@ -8413,4 +8413,25 @@
     });
   </script>
 </body>
+  // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAabdI06dV_Z9JQqS-Oyu9nlCrynsXM0ww",
+  authDomain: "pawn-system.firebaseapp.com",
+  projectId: "pawn-system",
+  storageBucket: "pawn-system.firebasestorage.app",
+  messagingSenderId: "962325876299",
+  appId: "1:962325876299:web:a8421375be1dfd8ee647ce",
+  measurementId: "G-NNHHHFS60K"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 </html>
