@@ -7002,6 +7002,10 @@
         if (textInput) textInput.value = val;
       }
       saveState();
+      try {await updateDoc(doc(db, ‘settings’, ‘your-doc-id’), appState.settings);
+} catch (e) {
+console.error(e);
+}
       renderA4Document();
     }
 
