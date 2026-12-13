@@ -8371,7 +8371,7 @@ console.error(e);
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async() => {
       applyBrandingSettings();
       try {
         localStorage.removeItem(STORAGE_KEY + '_session');
