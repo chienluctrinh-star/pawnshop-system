@@ -8416,6 +8416,7 @@
   // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
+import { getFirestore,collection,getDocs } from ‘firebase/firestore’;
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -8429,8 +8430,9 @@ const firebaseConfig = {
   messagingSenderId: "962325876299",
   appId: "1:962325876299:web:a8421375be1dfd8ee647ce",
   measurementId: "G-NNHHHFS60K"
-};
-
+};const db = getFirestore(app):
+const querySnapshot=await getDocs(collection,db,'items'
+querySnapshot.forEach((doc) => {console.log(doc.id, doc.data());});
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
