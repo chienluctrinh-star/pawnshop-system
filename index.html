@@ -6989,7 +6989,7 @@
       if (textInput) textInput.value = s.docTextColor || '#0f172a';
     }
 
-    function updateDocTypography(kind, val) {
+    async function updateDocTypography(kind, val) {
       if (kind === 'font') {
         appState.settings.docFontFamily = val;
       } else if (kind === 'primary') {
