@@ -300,7 +300,7 @@
       #confirm-dialog-modal,
       #edit-loan-modal,
       #floating-app-line-toolbar,
-      #word-mini-toolbar,
+      #a4-new-format-toolbar,
       #main-scroll-area > div:first-child,
       #page-contracts > div:first-child {
         display: none !important;
@@ -497,6 +497,12 @@
           <span class="hidden sm:flex px-2.5 py-1.5 rounded-xl bg-teal-900/90 border border-teal-600/50 font-semibold items-center gap-1.5">
             <i class="fa-solid fa-circle-user text-emerald-400"></i>
             <span id="current-user-badge">owner</span>
+          </span>
+
+          <span id="cloud-sync-badge" onclick="navigateTo('settings')" title="ស្ថានភាពតភ្ជាប់ Cloud Sync (ទូរស័ព្ទ & កុំព្យូទ័រ)"
+            class="px-2.5 py-1.5 rounded-xl bg-emerald-600/90 border border-emerald-400/50 font-semibold flex items-center gap-1.5 cursor-pointer">
+            <i id="cloud-sync-icon" class="fa-solid fa-cloud text-white text-xs"></i>
+            <span id="cloud-sync-text" class="hidden sm:inline">Cloud Sync</span>
           </span>
 
           <button onclick="handleLogout()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold flex items-center gap-1.5 shadow cursor-pointer" title="ចាកចេញ">
@@ -1977,59 +1983,187 @@
               </div>
             </div>
 
-            <!-- ជំនួយខ្លីសម្រាប់ Word Mini Toolbar -->
-            <div class="px-3.5 py-2 rounded-xl bg-sky-50/80 dark:bg-slate-800/80 border border-sky-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2 text-[#054d5c] dark:text-cyan-300 font-medium">
-                <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
-                <span>ចុចលើជួរអក្សរ ស៊ុំចំណងជើង ឬអូស Select អក្សរលើក្រដាស A4 ខាងក្រោម ដើម្បីបើកផ្ទាំងកែសម្រួលរហ័សបែប <strong>MS Word</strong></span>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="resetDocTypography()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer">
-                  <i class="fa-solid fa-rotate-left mr-1"></i> កំណត់ដើមទាំងអស់
+            <!-- របារឧបករណ៍កែសម្រួល Font, Size និង Color គំរូថ្មីសម្រាប់ក្រដាស A4 -->
+            <div id="a4-new-format-toolbar" onmousedown="preserveA4SelectionOnToolbar(event)" class="p-2.5 rounded-2xl bg-[#f4f7fb] dark:bg-slate-800/95 border border-slate-200/90 dark:border-slate-700 flex flex-wrap items-center gap-2 text-xs select-none overflow-x-auto">
+              <!-- ក្រុមទី ១៖ Undo / Redo -->
+              <div class="inline-flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-1.5 py-1 shadow-2xs shrink-0">
+                <button type="button" id="a4-btn-undo" onclick="a4UndoStyle()" title="ថយក្រោយ (Undo)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 flex items-center justify-center cursor-pointer transition">
+                  <i class="fa-solid fa-rotate-left text-xs"></i>
                 </button>
-                <button type="button" onclick="saveAllA4Customizations()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-2xs flex items-center gap-1 cursor-pointer">
-                  <i class="fa-solid fa-floppy-disk"></i> រក្សាទុក (Save)
+                <button type="button" id="a4-btn-redo" onclick="a4RedoStyle()" title="ទៅមុខវិញ (Redo)"
+                  class="w-8 h-8 rounded-xl bg-slate-100/90 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 disabled:opacity-35 flex items-center justify-center cursor-pointer transition">
+                  <i class="fa-solid fa-rotate-right text-xs"></i>
                 </button>
               </div>
-            </div>
 
-            <!-- ប្រភេទទ្រព្យធានា និងកម្ចីគ្មានទ្រព្យធានា -->
-            <div class="pt-1 space-y-2">
-              <div class="text-xs font-bold text-slate-700 dark:text-slate-200">
-                ប្រភេទទ្រព្យធានា និងកម្ចីគ្មានទ្រព្យធានា (ចុចដើម្បីប្តូរទម្រង់កិច្ចសន្យាស្វ័យប្រវត្តិ)៖
+              <!-- ក្រុមទី ២៖ Font Family, Font Size, A^, Av, Aa, Clear Format -->
+              <div class="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-2.5 py-1 shadow-2xs shrink-0">
+                <select id="a4-fmt-font" onchange="applyA4ToolbarAction('font', this.value)" title="ជ្រើសរើស Font អក្សរ"
+                  class="h-8 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer">
+                  <option value="'Battambang', 'Noto Sans Khmer', sans-serif" selected>Khmer OS Battambang</option>
+                  <option value="'Siemreap', 'Noto Sans Khmer', sans-serif">Khmer OS Siemreap</option>
+                  <option value="'Kantumruy Pro', sans-serif">Kantumruy Pro</option>
+                  <option value="'Noto Sans Khmer', sans-serif">Noto Sans Khmer</option>
+                  <option value="'Moul', serif">Moul (អក្សរមូល)</option>
+                  <option value="'Moulpali', 'Kantumruy Pro', sans-serif">Moulpali (មូលបាលី)</option>
+                  <option value="'Khmer M1', 'Moul', serif">Khmer M1 (ក្បាច់)</option>
+                </select>
+
+                <select id="a4-fmt-size" onchange="applyA4ToolbarAction('size', this.value + 'px')" title="ទំហំអក្សរ (Font Size)"
+                  class="h-8 px-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer">
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12" selected>12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="16">16</option>
+                  <option value="18">18</option>
+                  <option value="20">20</option>
+                  <option value="24">24</option>
+                  <option value="28">28</option>
+                </select>
+
+                <button type="button" onclick="stepA4ToolbarFontSize(1)" title="ពង្រីកអក្សរ (Grow Font)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-xs font-bold cursor-pointer">
+                  <span>A<sup class="text-[9px] text-blue-600">^</sup></span>
+                </button>
+                <button type="button" onclick="stepA4ToolbarFontSize(-1)" title="បង្រួមអក្សរ (Shrink Font)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-xs font-bold cursor-pointer">
+                  <span>A<sup class="text-[9px] text-blue-600">v</sup></span>
+                </button>
+                <button type="button" onclick="cycleA4ToolbarCase()" title="ប្ដូរទម្រង់អក្សរ (Change Case)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-xs font-bold cursor-pointer">
+                  Aa
+                </button>
+                <button type="button" onclick="clearA4SelectedFormat()" title="សម្អាតទម្រង់អក្សរ (Clear Formatting)"
+                  class="w-8 h-8 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 flex items-center justify-center text-xs cursor-pointer">
+                  <i class="fa-solid fa-eraser"></i>
+                </button>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-xs">
-                <button type="button" onclick="selectCollateralType('មិនមានទ្រព្យធានា')" data-col-btn="មិនមានទ្រព្យធានា" class="col-type-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-slate-400 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition">
-                  <span class="w-7 h-7 rounded-lg bg-slate-600 text-white flex items-center justify-center"><i class="fa-solid fa-file-shield"></i></span>
-                  <span class="font-semibold text-[11px] text-center">មិនមានទ្រព្យធានា</span>
+
+              <!-- ក្រុមទី ៣៖ B, I, U, ab, x2, x^2, Font Color, Highlight, Shading Color -->
+              <div class="inline-flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-2.5 py-1 shadow-2xs shrink-0">
+                <button type="button" id="a4-fmt-bold" onclick="toggleA4ToolbarBold()" title="អក្សរដិត (Bold)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold text-xs flex items-center justify-center cursor-pointer">
+                  B
                 </button>
-                <button type="button" onclick="selectCollateralType('បញ្ចាំមាស')" data-col-btn="បញ្ចាំមាស" class="col-type-btn p-2.5 rounded-xl border border-amber-200 dark:border-amber-800/60 hover:border-amber-400 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition">
-                  <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-coins"></i></span>
-                  <span class="font-semibold text-[11px] text-center">បញ្ចាំមាស</span>
+                <button type="button" id="a4-fmt-italic" onclick="toggleA4ToolbarItalic()" title="អក្សរទ្រេត (Italic)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-serif italic font-semibold text-xs flex items-center justify-center cursor-pointer">
+                  I
                 </button>
-                <button type="button" onclick="selectCollateralType('បញ្ចាំម៉ូតូ')" data-col-btn="បញ្ចាំម៉ូតូ" class="col-type-btn p-2.5 rounded-xl border border-sky-200 dark:border-sky-800/60 hover:border-sky-400 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition">
-                  <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-motorcycle"></i></span>
-                  <span class="font-semibold text-[11px] text-center">បញ្ចាំម៉ូតូ</span>
+                <button type="button" id="a4-fmt-underline" onclick="toggleA4ToolbarUnderline()" title="គូសបន្ទាត់ពីក្រោម (Underline)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 underline font-semibold text-xs flex items-center justify-center cursor-pointer">
+                  U
                 </button>
-                <button type="button" onclick="selectCollateralType('បញ្ចាំកាតគ្រីម៉ូតូ')" data-col-btn="បញ្ចាំកាតគ្រីម៉ូតូ" class="col-type-btn p-2.5 rounded-xl border-2 border-teal-600 bg-teal-50/70 dark:bg-teal-950/30 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition">
-                  <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center"><i class="fa-solid fa-id-card"></i></span>
-                  <span class="font-bold text-teal-800 dark:text-teal-300 text-[11px] text-center">បញ្ចាំកាតគ្រីម៉ូតូ</span>
+                <button type="button" id="a4-fmt-strike" onclick="toggleA4ToolbarStrike()" title="គូសបន្ទាត់កាត់អក្សរ (Strikethrough)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 line-through text-xs flex items-center justify-center cursor-pointer">
+                  ab
                 </button>
-                <button type="button" onclick="selectCollateralType('បញ្ចាំឡាន')" data-col-btn="បញ្ចាំឡាន" class="col-type-btn p-2.5 rounded-xl border border-cyan-200 dark:border-cyan-800/60 hover:border-cyan-400 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition">
-                  <span class="w-7 h-7 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center"><i class="fa-solid fa-car"></i></span>
-                  <span class="font-semibold text-[11px] text-center">បញ្ចាំឡាន</span>
+                <button type="button" id="a4-fmt-sub" onclick="toggleA4ToolbarSubSup('sub')" title="សន្ទស្សន៍ក្រោម (Subscript)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold flex items-center justify-center cursor-pointer">
+                  x<sub class="text-[9px] text-blue-600">2</sub>
                 </button>
-                <button type="button" onclick="selectCollateralType('បញ្ចាំកាតគ្រីឡាន')" data-col-btn="បញ្ចាំកាតគ្រីឡាន" class="col-type-btn p-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800/60 hover:border-indigo-400 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition">
-                  <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-address-card"></i></span>
-                  <span class="font-semibold text-[11px] text-center">បញ្ចាំកាតគ្រីឡាន</span>
+                <button type="button" id="a4-fmt-sup" onclick="toggleA4ToolbarSubSup('sup')" title="សន្ទស្សន៍លើ (Superscript)"
+                  class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold flex items-center justify-center cursor-pointer">
+                  x<sup class="text-[9px] text-blue-600">2</sup>
                 </button>
-                <button type="button" onclick="selectCollateralType('បញ្ចាំប្លង់ដី')" data-col-btn="បញ្ចាំប្លង់ដី" class="col-type-btn p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 hover:border-emerald-400 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition">
-                  <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-map-location-dot"></i></span>
-                  <span class="font-semibold text-[11px] text-center">បញ្ចាំប្លង់ដី</span>
+
+                <span class="h-5 w-[1px] bg-slate-200 dark:bg-slate-700 mx-1"></span>
+
+                <!-- ពណ៌អក្សរខៀវ (Text Effects / Primary Color) -->
+                <label title="ពណ៌អក្សរ និងក្បាលឯកសារ (Text / Primary Color)"
+                  class="relative px-2 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer">
+                  <span class="font-extrabold text-xs text-blue-600 drop-shadow-[0_1px_1px_rgba(37,99,235,0.35)]">A</span>
+                  <i class="fa-solid fa-chevron-down text-[9px] text-slate-500"></i>
+                  <input id="a4-fmt-primary-input" type="color" value="#054d5c"
+                    onfocus="pushA4UndoState()"
+                    oninput="applyA4PrimaryOrTextPick(this.value, true)"
+                    onchange="applyA4PrimaryOrTextPick(this.value, false)" class="sr-only" />
+                </label>
+
+                <!-- ពណ៌បន្លិចផ្ទៃអក្សរ (Text Highlight Color) -->
+                <label title="ពណ៌បន្លិចផ្ទៃអក្សរ (Highlight Color)"
+                  class="relative px-2 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-highlighter text-xs text-amber-500"></i>
+                  <span id="a4-fmt-hl-box" class="w-4 h-3 rounded-xs bg-[#fef08a] border border-slate-400 inline-block"></span>
+                  <input id="a4-fmt-hl-input" type="color" value="#fef08a"
+                    onfocus="pushA4UndoState()"
+                    oninput="applyA4HighlightPick(this.value, true)"
+                    onchange="applyA4HighlightPick(this.value, false)" class="sr-only" />
+                </label>
+
+                <!-- ពណ៌អក្សរក្រហម (Font Color) -->
+                <label title="ពណ៌អក្សរ (Font Color)"
+                  class="relative px-2 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer">
+                  <span class="flex flex-col items-center justify-center">
+                    <span class="font-bold text-xs leading-none text-rose-600">A</span>
+                    <span id="a4-fmt-color-bar" class="w-3.5 h-0.5 bg-[#dc2626] mt-0.5"></span>
+                  </span>
+                  <span id="a4-fmt-color-box" class="w-4 h-3 rounded-xs bg-[#dc2626] border border-slate-400 inline-block"></span>
+                  <input id="a4-fmt-color-input" type="color" value="#dc2626"
+                    onfocus="pushA4UndoState()"
+                    oninput="applyA4ColorPick(this.value, true)"
+                    onchange="applyA4ColorPick(this.value, false)" class="sr-only" />
+                </label>
+
+                <span class="h-5 w-[1px] bg-slate-200 dark:bg-slate-700 mx-1"></span>
+
+                <!-- ក្រុមប៊ូតុងតម្រឹមអក្សរទាំង ៤ (Align Left, Center, Right, Justify) -->
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" id="a4-align-left" onclick="setA4ToolbarAlign('left')" title="តម្រឹមខាងឆ្វេង (Align Left)"
+                    class="a4-align-btn w-8 h-8 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs cursor-pointer transition">
+                    <i class="fa-solid fa-align-left"></i>
+                  </button>
+                  <button type="button" id="a4-align-center" onclick="setA4ToolbarAlign('center')" title="តម្រឹមកណ្តាល (Align Center)"
+                    class="a4-align-btn w-8 h-8 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs cursor-pointer transition">
+                    <i class="fa-solid fa-align-center"></i>
+                  </button>
+                  <button type="button" id="a4-align-right" onclick="setA4ToolbarAlign('right')" title="តម្រឹមខាងស្តាំ (Align Right)"
+                    class="a4-align-btn w-8 h-8 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs cursor-pointer transition">
+                    <i class="fa-solid fa-align-right"></i>
+                  </button>
+                  <button type="button" id="a4-align-justify" onclick="setA4ToolbarAlign('justify')" title="តម្រឹមស្មើសងខាង (Justify)"
+                    class="a4-align-btn w-8 h-8 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs cursor-pointer transition">
+                    <i class="fa-solid fa-align-justify"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ក្រុមទី ៤៖ អនុវត្តគ្រប់កន្លែងទាំងអស់ & កំណត់ដើម -->
+              <div class="inline-flex items-center gap-1.5 bg-blue-50/90 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 rounded-2xl px-2 py-1 shrink-0">
+                <button type="button" id="a4-btn-apply-all" onclick="toggleA4ApplyAllPlaces()"
+                  class="px-3.5 py-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-xs shadow-2xs flex items-center gap-1.5 cursor-pointer transition">
+                  <i class="fa-solid fa-globe text-xs"></i>
+                  <span>អនុវត្តគ្រប់កន្លែងទាំងអស់</span>
                 </button>
-                <button type="button" onclick="selectCollateralType('គ្រឿងអេឡិចត្រូនិក')" data-col-btn="គ្រឿងអេឡិចត្រូនិក" class="col-type-btn p-2.5 rounded-xl border border-purple-200 dark:border-purple-800/60 hover:border-purple-400 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition">
-                  <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-mobile-screen-button"></i></span>
-                  <span class="font-semibold text-[11px] text-center">គ្រឿងអេឡិចត្រូនិក</span>
+                <button type="button" onclick="resetDocTypography()"
+                  class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-amber-50 text-slate-800 dark:text-slate-100 border border-amber-300 dark:border-slate-600 font-bold text-xs shadow-2xs flex items-center gap-1.5 cursor-pointer transition">
+                  <i class="fa-solid fa-rotate-left text-amber-600 text-xs"></i>
+                  <span>កំណត់ដើម</span>
+                </button>
+              </div>
+
+              <!-- ក្រុមទី ៥៖ ប្ដូរម៉ូដស៊ុំ និងលុបស៊ុំចំណងជើង (កិច្ចសន្យាបញ្ចាំ & កិច្ចសន្យាខ្ចីប្រាក់) -->
+              <div id="a4-title-frame-controls" class="inline-flex items-center gap-1.5 bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl px-2.5 py-1 shrink-0">
+                <span class="font-bold text-amber-900 dark:text-amber-300 text-[11px] flex items-center gap-1">
+                  <i class="fa-regular fa-square text-amber-600"></i> ស៊ុំចំណងជើង៖
+                </span>
+                <select id="a4-title-frame-style" onchange="setContractTitleFrameStyle(this.value)" title="ជ្រើសរើសម៉ូដស៊ុំចំណងជើង"
+                  class="h-8 px-2.5 rounded-xl bg-white dark:bg-slate-800 border border-amber-300 dark:border-slate-600 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:border-amber-500 cursor-pointer">
+                  <option value="PILL">១. ម៉ូដមូលទ្រវែង (Pill Gold)</option>
+                  <option value="ROUNDED_BOX">២. ម៉ូដស៊ុំជ្រុងទាល (Rounded Box)</option>
+                  <option value="DOUBLE_BORDER">៣. ម៉ូដស៊ុំគែមឌុប (Double Frame)</option>
+                  <option value="OUTLINE_LIGHT">៤. ម៉ូដស៊ុំផ្ទៃសគែមពណ៌ (Outline)</option>
+                  <option value="TOP_BOTTOM_LINE">៥. ម៉ូដបន្ទាត់លើ-ក្រោម (Lines)</option>
+                  <option value="NONE">៦. គ្មានស៊ុំ (No Frame)</option>
+                </select>
+                <button type="button" id="a4-btn-remove-frame" onclick="removeContractTitleFrame()" title="លុបស៊ុំចំណងជើងចោល"
+                  class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-2xs flex items-center gap-1 cursor-pointer transition">
+                  <i class="fa-solid fa-ban text-[11px]"></i>
+                  <span>លុបស៊ុំចោល</span>
                 </button>
               </div>
             </div>
@@ -2040,109 +2174,6 @@
             <div id="a4-print-sheet" class="a4-watermark-bg bg-white text-slate-900 shadow-xl border border-slate-300 rounded-lg flex flex-col justify-between overflow-hidden">
               <!-- មាតិកាឯកសារនឹងត្រូវបង្ហាញដោយ JS -->
             </div>
-          </div>
-        </div>
-
-        <!-- ==================== MS WORD FLOATING MINI TOOLBAR FOR A4 STUDIO ==================== -->
-        <div id="word-mini-toolbar" onclick="event.stopPropagation()" class="fixed z-50 hidden bg-[#f3f4f6] dark:bg-[#1e293b] border border-slate-300 dark:border-slate-600 rounded-xl shadow-[0_10px_28px_rgba(0,0,0,0.22)] p-2 text-slate-800 dark:text-slate-100 select-none" style="min-width: 280px; max-width: 94vw;">
-          <!-- ជួរទី ១៖ Font Family, Font Size, Grow/Shrink Font, Align -->
-          <div class="flex items-center gap-1.5 pb-1.5 border-b border-slate-200/90 dark:border-slate-700">
-            <select id="wmt-font-select" onchange="applyStyleToSelectedLine('font', this.value)" title="ជ្រើសរើស Font អក្សរ"
-              class="h-7 px-2 rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:border-sky-500 max-w-[145px] cursor-pointer">
-              <option value="'Siemreap', 'Noto Sans Khmer', sans-serif">Khmer OS Siemreap</option>
-              <option value="'Battambang', 'Noto Sans Khmer', sans-serif">Battambang (បាត់ដំបង)</option>
-              <option value="'Kantumruy Pro', sans-serif">Kantumruy Pro</option>
-              <option value="'Noto Sans Khmer', sans-serif">Noto Sans Khmer</option>
-              <option value="'Moul', serif">Moul (អក្សរមូល)</option>
-              <option value="'Moulpali', 'Kantumruy Pro', sans-serif">Moulpali (មូលបាលី)</option>
-              <option value="'Khmer M1', 'Moul', serif">Khmer M1 (ក្បាច់)</option>
-            </select>
-
-            <select id="wmt-size-select" onchange="applyStyleToSelectedLine('size', this.value + 'px')" title="ទំហំអក្សរ (Font Size)"
-              class="h-7 w-14 px-1.5 rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer">
-              <option value="8">8</option>
-              <option value="9">9</option>
-              <option value="10">10</option>
-              <option value="11">11</option>
-              <option value="12">12</option>
-              <option value="13">13</option>
-              <option value="14" selected>14</option>
-              <option value="15">15</option>
-              <option value="16">16</option>
-              <option value="18">18</option>
-              <option value="20">20</option>
-              <option value="22">22</option>
-              <option value="24">24</option>
-              <option value="28">28</option>
-            </select>
-
-            <button type="button" onclick="stepSelectedLineFontSize(1)" title="ពង្រីកអក្សរ (Grow Font)"
-              class="w-7 h-7 rounded-md hover:bg-slate-200/80 dark:hover:bg-slate-700 flex items-center justify-center text-xs font-bold cursor-pointer">
-              <span>A<sup class="text-[9px] text-sky-600">^</sup></span>
-            </button>
-            <button type="button" onclick="stepSelectedLineFontSize(-1)" title="បង្រួមអក្សរ (Shrink Font)"
-              class="w-7 h-7 rounded-md hover:bg-slate-200/80 dark:hover:bg-slate-700 flex items-center justify-center text-xs font-bold cursor-pointer">
-              <span>A<sup class="text-[9px] text-sky-600">v</sup></span>
-            </button>
-
-            <button type="button" onclick="closeWordMiniToolbar()" title="បិទផ្ទាំងឧបករណ៍"
-              class="ml-auto w-6 h-6 rounded-md hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center text-xs cursor-pointer">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-
-          <!-- ជួរទី ២៖ Bold, Italic, Alignment, Highlight/Frame Fill, Font Color, Border Color, Save -->
-          <div class="flex items-center gap-1 pt-1.5">
-            <button type="button" id="wmt-btn-bold" onclick="toggleSelectedLineBold()" title="អក្សរដិត (Bold)"
-              class="w-7 h-7 rounded-md hover:bg-slate-200/80 dark:hover:bg-slate-700 font-extrabold text-sm flex items-center justify-center cursor-pointer">
-              B
-            </button>
-            <button type="button" id="wmt-btn-italic" onclick="toggleSelectedLineItalic()" title="អក្សរទ្រេត (Italic)"
-              class="w-7 h-7 rounded-md hover:bg-slate-200/80 dark:hover:bg-slate-700 font-serif italic font-semibold text-sm flex items-center justify-center cursor-pointer">
-              I
-            </button>
-            <button type="button" onclick="cycleSelectedLineAlign()" title="តម្រឹមអក្សរ (Align Left / Center / Right / Justify)"
-              class="w-7 h-7 rounded-md hover:bg-slate-200/80 dark:hover:bg-slate-700 flex items-center justify-center text-xs cursor-pointer">
-              <i id="wmt-align-icon" class="fa-solid fa-align-left"></i>
-            </button>
-
-            <span class="h-4 w-[1px] bg-slate-300 dark:bg-slate-600 mx-0.5"></span>
-
-            <!-- Text Highlight / Frame Background Color (រូបប៊ិចបន្លិចពណ៌លឿង) -->
-            <label title="ពណ៌ផ្ទៃអក្សរ ឬផ្ទៃស៊ុំ (Highlight / Frame Fill)"
-              class="relative w-8 h-7 rounded-md hover:bg-slate-200/80 dark:hover:bg-slate-700 flex flex-col items-center justify-center cursor-pointer">
-              <i class="fa-solid fa-highlighter text-[11px] text-slate-700 dark:text-slate-200"></i>
-              <span id="wmt-highlight-bar" class="w-4 h-1 rounded-xs bg-[#fde047] mt-0.5"></span>
-              <input id="wmt-highlight-input" type="color" value="#fde047" oninput="applyWordMiniHighlightColor(this.value)" class="sr-only" />
-            </label>
-
-            <!-- Font Color (រូបអក្សរ A មានបន្ទាត់ក្រហមខាងក្រោម) -->
-            <label title="ពណ៌អក្សរ (Font Color)"
-              class="relative w-8 h-7 rounded-md hover:bg-slate-200/80 dark:hover:bg-slate-700 flex flex-col items-center justify-center cursor-pointer">
-              <span class="font-bold text-xs leading-none text-slate-800 dark:text-white">A</span>
-              <span id="wmt-fontcolor-bar" class="w-4 h-1 rounded-xs bg-[#dc2626] mt-0.5"></span>
-              <input id="wmt-fontcolor-input" type="color" value="#dc2626" oninput="applyWordMiniFontColor(this.value)" class="sr-only" />
-            </label>
-
-            <!-- Border / Shading Color (រូបធុងថ្នាំលាបគែមស៊ុំ) -->
-            <label title="ពណ៌គែមស៊ុំ (Border Color)"
-              class="relative w-8 h-7 rounded-md hover:bg-slate-200/80 dark:hover:bg-slate-700 flex flex-col items-center justify-center cursor-pointer">
-              <i class="fa-solid fa-fill-drip text-[11px] text-slate-700 dark:text-slate-200"></i>
-              <span id="wmt-border-bar" class="w-4 h-1 rounded-xs bg-[#fcd34d] mt-0.5 border border-slate-400"></span>
-              <input id="wmt-border-input" type="color" value="#fcd34d" oninput="applyWordMiniBorderColor(this.value)" class="sr-only" />
-            </label>
-
-            <span class="h-4 w-[1px] bg-slate-300 dark:bg-slate-600 mx-0.5"></span>
-
-            <!-- Reset & Save Buttons -->
-            <button type="button" onclick="resetAllLineOverrides()" title="លុបការកែតាមជួរ"
-              class="px-2 h-7 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-semibold cursor-pointer">
-              ដើម
-            </button>
-            <button type="button" onclick="saveAllA4Customizations()" title="រក្សាទុកការកែប្រែ (Save)"
-              class="px-2.5 h-7 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold flex items-center gap-1 shadow-2xs cursor-pointer">
-              <i class="fa-solid fa-floppy-disk"></i> Save
-            </button>
           </div>
         </div>
 
@@ -2777,6 +2808,57 @@
               </div>
             </div>
           </div>
+
+          <!-- 6. ភ្ជាប់ Cloud Sync រួមគ្នារវាងទូរស័ព្ទ និងកុំព្យូទ័រ (GitHub Pages Ready) -->
+          <div class="bg-white dark:bg-[#192231] rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-5 py-3 bg-gradient-to-r from-[#044a59] to-[#0284c7] text-white font-bold text-sm flex flex-wrap items-center justify-between gap-2">
+              <span><i class="fa-solid fa-cloud-arrow-up mr-1.5 text-amber-300"></i> តភ្ជាប់ទិន្នន័យរួមគ្នារវាង ទូរស័ព្ទ និង កុំព្យូទ័រ (Cloud Sync - GitHub Pages)</span>
+              <span id="settings-cloud-status-pill" class="text-xs px-3 py-0.5 rounded-full bg-white/20 font-semibold">កំពុងពិនិត្យការតភ្ជាប់...</span>
+            </div>
+            <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs sm:text-sm">
+              <div class="lg:col-span-6 space-y-3">
+                <div class="p-3.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 space-y-1.5 text-xs">
+                  <div class="font-bold text-sky-900 dark:text-sky-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-sky-600"></i> របៀបប្រើប្រាស់លើ GitHub Pages ឱ្យទូរស័ព្ទ និងកុំព្យូទ័រដើរទិន្នន័យតែមួយ៖
+                  </div>
+                  <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    ១. បង្កើតគម្រោង Cloud Database ឥតគិតថ្លៃ រួចចម្លងកូដ <strong>Web App Config (JSON)</strong> មកបិទភ្ជាប់ក្នុងប្រអប់ខាងស្តាំ។<br/>
+                    ២. កំណត់ <strong>លេខកូដហាងរួម (Shared Shop ID)</strong> ឱ្យដូចគ្នាទាំងលើទូរស័ព្ទ និងកុំព្យូទ័រ (ឧ. <code>VIREAKSAL-SHOP-01</code>) រួចចុច <strong>«រក្សាទុក & តភ្ជាប់ Cloud»</strong>។
+                  </p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold mb-1">លេខកូដហាងរួម (Shared Shop Room ID) *</label>
+                  <input id="cloud-room-id" type="text" value="VIREAKSAL-SHOP-01" placeholder="ឧ. VIREAKSAL-SHOP-01"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-[#054d5c] dark:text-cyan-300" />
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="forcePushLocalToCloud()"
+                    class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> បញ្ជូនទិន្នន័យឧបករណ៍នេះឡើង Cloud
+                  </button>
+                  <button type="button" onclick="forcePullCloudToLocal()"
+                    class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> ទាញទិន្នន័យពី Cloud ចូលឧបករណ៍នេះ
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-6 space-y-2.5">
+                <label class="block text-xs font-semibold">កូដកំណត់រចនាសម្ព័ន្ធ Cloud Config (JSON) សម្រាប់ GitHub Pages៖</label>
+                <textarea id="cloud-config-json" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'
+                  class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px] leading-relaxed focus:outline-none focus:border-sky-500"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] text-slate-400">រាល់ការបន្ថែម ឬកែប្រែទិន្នន័យនឹង Sync ដោយស្វ័យប្រវត្តិភ្លាមៗ!</span>
+                  <button type="button" onclick="saveCloudSyncSettings()"
+                    class="px-5 py-2 rounded-xl bg-[#054d5c] hover:bg-[#076a7e] text-white text-xs font-semibold shadow flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plug-circle-check"></i> រក្សាទុក & តភ្ជាប់ Cloud
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
       </main>
@@ -3125,6 +3207,17 @@
   <script>
     // ==================== DATA & STATE ====================
     const STORAGE_KEY = 'vireaksal_pawn_loan_v36';
+    const CLOUD_CFG_STORAGE_KEY = 'vireaksal_cloud_sync_cfg_v1';
+
+    // អ្នកអាចបំពេញ Config នៅទីនេះផ្ទាល់មុន Upload ទៅ GitHub Pages ដើម្បីឱ្យគ្រប់ឧបករណ៍តភ្ជាប់ស្វ័យប្រវត្តិ!
+    const EMBEDDED_CLOUD_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
 
     const DEFAULT_STATE = {
       settings: {
@@ -3143,6 +3236,7 @@
         docPrimaryColor: '#054d5c',
         docTextColor: '#0f172a',
         docLineOverrides: {},
+        titleFrameStyles: { PAWN_CONTRACT: 'PILL', LOAN_CONTRACT: 'PILL' },
         titleBadgeStyles: {
           PAWN_CONTRACT: { bg: '#054d5c', border: '#fcd34d', text: '#ffffff' },
           LOAN_CONTRACT: { bg: '#054d5c', border: '#fcd34d', text: '#ffffff' },
@@ -3206,615 +3300,36 @@
         { id: 'CO-005', name: 'ថន សុវណ្ណ', phone: '096 712 8844', branch: 'សាខាកណ្តាល - ខ្សាច់កណ្តាល (KKD)' }
       ],
       lenders: [
-        {
-          id: 'LD-001',
-          name: 'ប៉ែន លីណា',
-          gender: 'ប្រុស (Male)',
-          dob: '17/04/1983',
-          nid: '010259792',
-          phone: '096 97 99993 / 097 45 47 168',
-          role: 'អ្នកផ្តល់កម្ចី / ម្ចាស់បំណុល',
-          addr: 'ព្រែកតាបែន, ស្វាយរមៀត, ខ្សាច់កណ្តាល, កណ្តាល',
-          active: true
-        },
-        {
-          id: 'LD-002',
-          name: 'សុខ ស្រីនិច្ច',
-          gender: 'ស្រី (Female)',
-          dob: '15/06/1994',
-          nid: '010556677',
-          phone: '096 55 44 332',
-          role: 'បេឡាករ (Cashier)',
-          addr: 'ព្រែកតាបែន, ស្វាយរមៀត, ខ្សាច់កណ្តាល, កណ្តាល',
-          active: false
-        },
-        {
-          id: 'LD-003',
-          name: 'វ៉ាន់ ពិសិដ្ឋ',
-          gender: 'ប្រុស (Male)',
-          dob: '23/07/1986',
-          nid: '010789123',
-          phone: '012 889 776',
-          role: 'អ្នកផ្តល់កម្ចី / ម្ចាស់បំណុល',
-          addr: 'ស្វាយរមៀត, ខ្សាច់កណ្តាល, កណ្តាល',
-          active: false
-        }
+        { id: 'LD-001', name: 'ប៉ែន លីណា', gender: 'ប្រុស (Male)', dob: '17/04/1983', nid: '010259792', phone: '096 97 99993 / 097 45 47 168', role: 'អ្នកផ្តល់កម្ចី / ម្ចាស់បំណុល', addr: 'ព្រែកតាបែន, ស្វាយរមៀត, ខ្សាច់កណ្តាល, កណ្តាល', active: true },
+        { id: 'LD-002', name: 'សុខ ស្រីនិច្ច', gender: 'ស្រី (Female)', dob: '15/06/1994', nid: '010556677', phone: '096 55 44 332', role: 'បេឡាករ (Cashier)', addr: 'ព្រែកតាបែន, ស្វាយរមៀត, ខ្សាច់កណ្តាល, កណ្តាល', active: false },
+        { id: 'LD-003', name: 'វ៉ាន់ ពិសិដ្ឋ', gender: 'ប្រុស (Male)', dob: '23/07/1986', nid: '010789123', phone: '012 889 776', role: 'អ្នកផ្តល់កម្ចី / ម្ចាស់បំណុល', addr: 'ស្វាយរមៀត, ខ្សាច់កណ្តាល, កណ្តាល', active: false }
       ],
       loans: [
-        {
-          code: 'KKD-202622',
-          branch: 'KKD',
-          customerId: 'C-019',
-          customerName: 'សុខ សារឿន',
-          customerPhone: '096 915 76 93',
-          loanCategory: 'Individual Loan',
-          collateral: 'ទ្រព្យធានាផ្ទាល់ខ្លួន',
-          collateralNote: '',
-          lender: 'ប៉ែន លីណា',
-          officer: 'សុខ ដារ៉ា',
-          principal: 800000,
-          installmentAmount: 28500,
-          remainingAmount: 1140000,
-          interestPerTerm: 8500,
-          terms: 40,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          requestDate: '03/12/2026',
-          startDate: '04/12/2026',
-          endDate: '12/01/2027',
-          paidTerms: 0,
-          paidTermsList: [],
-          lateTerms: 0,
-          status: 'ACTIVE',
-          guarantorName: '',
-          guarantorGender: 'ប្រុស (Male)',
-          guarantorDob: '01/01/1980',
-          guarantorNid: '060321795',
-          guarantorPhone: '096 87 14 056',
-          guarantorAddr: 'បឹងក្រចាប់ត្បូង,ព្រែកតាមាក់,ខ្សាច់កណ្ដាល,កណ្ដាល'
-        },
-        {
-          code: 'KKD-202621',
-          branch: 'KKD',
-          customerId: 'C-010',
-          customerName: 'លីម ដាង',
-          customerPhone: '096 496 4065',
-          loanCategory: 'Individual Loan',
-          collateral: 'ទ្រព្យធានាផ្ទាល់ខ្លួន',
-          collateralNote: '',
-          lender: 'ប៉ែន លីណា',
-          officer: 'សុខ ដារ៉ា',
-          principal: 400000,
-          installmentAmount: 20000.33,
-          remainingAmount: 600010,
-          interestPerTerm: 6667,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          requestDate: '02/12/2026',
-          startDate: '03/12/2026',
-          endDate: '01/01/2027',
-          paidTerms: 0,
-          paidTermsList: [],
-          lateTerms: 0,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorGender: 'ប្រុស (Male)',
-          guarantorDob: '12/08/1986',
-          guarantorNid: '020771945',
-          guarantorPhone: '012 445 889',
-          guarantorAddr: 'ពុកឫស្សី, ខ្សាច់កណ្ដាល, កណ្ដាល'
-        },
-        {
-          code: 'KKD-202620',
-          branch: 'KKD',
-          customerId: 'C-001',
-          customerName: 'ចាន់ ដា',
-          customerPhone: '096 376 8910',
-          loanCategory: 'Individual Loan',
-          collateral: 'បញ្ចាំកាតគ្រីម៉ូតូ',
-          collateralNote: '1AB-1234',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 300000,
-          installmentAmount: 16000,
-          remainingAmount: 448000,
-          interestPerTerm: 6000,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          requestDate: '28/11/2026',
-          startDate: '28/11/2026',
-          endDate: '27/12/2026',
-          paidTerms: 2,
-          paidTermsList: [1, 2],
-          lateTerms: 1,
-          status: 'ACTIVE',
-          guarantorName: 'ឆេង សុខខេង',
-          guarantorPhone: '096 376 8910'
-        },
-        {
-          code: 'KKD-202619',
-          branch: 'KKD',
-          customerId: 'C-002',
-          customerName: 'ឆេង សុខខេង',
-          customerPhone: '0969799993',
-          loanCategory: 'Individual Loan',
-          collateral: 'ទ្រព្យធានាផ្ទាល់ខ្លួន',
-          collateralNote: '',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 200000,
-          installmentAmount: 10499.67,
-          remainingAmount: 314990,
-          interestPerTerm: 3833,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          requestDate: '28/11/2026',
-          startDate: '28/11/2026',
-          endDate: '27/12/2026',
-          paidTerms: 0,
-          paidTermsList: [],
-          lateTerms: 2,
-          status: 'ACTIVE',
-          guarantorName: 'ចាន់ ដា',
-          guarantorPhone: '096 376 8910'
-        },
-        {
-          code: 'KKD-202618',
-          branch: 'KKD',
-          customerId: 'C-003',
-          customerName: 'ស្រេង សុខលាង',
-          customerPhone: '081 895 646',
-          loanCategory: 'Individual Loan',
-          collateral: 'បញ្ចាំមាស',
-          collateralNote: 'ខ្សែកមាស ៥ ជី',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 400000,
-          installmentAmount: 20000.33,
-          remainingAmount: 600010,
-          interestPerTerm: 6667,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '28/11/2026',
-          endDate: '27/12/2026',
-          paidTerms: 0,
-          paidTermsList: [],
-          lateTerms: 3,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202617',
-          branch: 'KKD',
-          customerId: 'C-004',
-          customerName: 'ឆុង ជា',
-          customerPhone: '016 585 401',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំឡាន',
-          collateralNote: 'Toyota Prius 2008',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 900000,
-          installmentAmount: 36000,
-          remainingAmount: 1080000,
-          interestPerTerm: 6000,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '28/11/2026',
-          endDate: '27/12/2026',
-          paidTerms: 0,
-          paidTermsList: [],
-          lateTerms: 3,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202616',
-          branch: 'KKD',
-          customerId: 'C-005',
-          customerName: 'ឈាង សុខកុយ',
-          customerPhone: '015 363 605',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំកាតគ្រីឡាន',
-          collateralNote: 'Camry Hybrid',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 600000,
-          installmentAmount: 24200,
-          remainingAmount: 726000,
-          interestPerTerm: 4200,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '27/11/2026',
-          endDate: '26/12/2026',
-          paidTerms: 0,
-          paidTermsList: [],
-          lateTerms: 4,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202615',
-          branch: 'KKD',
-          customerId: 'C-005',
-          customerName: 'ឈាង សុខកុយ',
-          customerPhone: '015 363 605',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំមាស',
-          collateralNote: 'ចិញ្ចៀនមាស ៣ ជី',
-          lender: 'ប៉ែន លីណា',
-          officer: 'កែវ វិសាល',
-          principal: 900000,
-          installmentAmount: 36500,
-          remainingAmount: 1095000,
-          interestPerTerm: 6500,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '27/11/2026',
-          endDate: '26/12/2026',
-          paidTerms: 0,
-          paidTermsList: [],
-          lateTerms: 4,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202614',
-          branch: 'KKD',
-          customerId: 'C-006',
-          customerName: 'វិចិត្រ កញ្ញា',
-          customerPhone: '097 916 47 28',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំកាតគ្រីម៉ូតូ',
-          collateralNote: 'Scoopy 2024',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 570000,
-          installmentAmount: 22800,
-          remainingAmount: 638400,
-          interestPerTerm: 3800,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '28/11/2026',
-          endDate: '27/12/2026',
-          paidTerms: 2,
-          paidTermsList: [1, 2],
-          lateTerms: 3,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202613',
-          branch: 'KKD',
-          customerId: 'C-007',
-          customerName: 'សេង សុខណេង',
-          customerPhone: '012 245 987',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំម៉ូតូ',
-          collateralNote: 'PCX 2022',
-          lender: 'ប៉ែន លីណា',
-          officer: 'សុខ ដារ៉ា',
-          principal: 855000,
-          installmentAmount: 34000,
-          remainingAmount: 952000,
-          interestPerTerm: 5500,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '28/11/2026',
-          endDate: '27/12/2026',
-          paidTerms: 2,
-          paidTermsList: [1, 2],
-          lateTerms: 3,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202612',
-          branch: 'KKD',
-          customerId: 'C-008',
-          customerName: 'ពៅ ស៊ីថាន',
-          customerPhone: '012 245 987',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំប្លង់ដី',
-          collateralNote: 'ដីភូមិព្រែកលួង',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 855000,
-          installmentAmount: 34000,
-          remainingAmount: 1020000,
-          interestPerTerm: 5500,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '26/11/2026',
-          endDate: '25/12/2026',
-          paidTerms: 0,
-          paidTermsList: [],
-          lateTerms: 5,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202611',
-          branch: 'KKD',
-          customerId: 'C-009',
-          customerName: 'សូត្រ សុខរឿន',
-          customerPhone: '096 835 66 04',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំកាតគ្រីម៉ូតូ',
-          collateralNote: 'Wave RSX',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 780000,
-          installmentAmount: 31000,
-          remainingAmount: 868000,
-          interestPerTerm: 5000,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '28/11/2026',
-          endDate: '27/12/2026',
-          paidTerms: 2,
-          paidTermsList: [1, 2],
-          lateTerms: 3,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202610',
-          branch: 'KKD',
-          customerId: 'C-010',
-          customerName: 'លីម ដាង',
-          customerPhone: '096 496 4065',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំម៉ូតូ',
-          collateralNote: 'MSX 125',
-          lender: 'ប៉ែន លីណា',
-          officer: 'កែវ វិសាល',
-          principal: 600000,
-          installmentAmount: 24000,
-          remainingAmount: 672000,
-          interestPerTerm: 4000,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '28/11/2026',
-          endDate: '27/12/2026',
-          paidTerms: 2,
-          paidTermsList: [1, 2],
-          lateTerms: 3,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202609',
-          branch: 'KKD',
-          customerId: 'C-011',
-          customerName: 'នាង នឿន',
-          customerPhone: '016 44 24 20',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំមាស',
-          collateralNote: 'ខ្សែដៃមាស ២ ជី',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 600000,
-          installmentAmount: 24000,
-          remainingAmount: 720000,
-          interestPerTerm: 4000,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '25/11/2026',
-          endDate: '24/12/2026',
-          paidTerms: 0,
-          paidTermsList: [],
-          lateTerms: 6,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202607',
-          branch: 'KKD',
-          customerId: 'C-012',
-          customerName: 'រ៉ុម សេរី',
-          customerPhone: '096 720 5827',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំឡាន',
-          collateralNote: 'Highlander 2004',
-          lender: 'ប៉ែន លីណា',
-          officer: 'សុខ ដារ៉ា',
-          principal: 1140000,
-          installmentAmount: 35000,
-          remainingAmount: 1190000,
-          interestPerTerm: 6500,
-          terms: 40,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '26/11/2026',
-          endDate: '04/01/2027',
-          paidTerms: 6,
-          paidTermsList: [1, 2, 3, 4, 5, 6],
-          lateTerms: 5,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202606',
-          branch: 'KKD',
-          customerId: 'C-013',
-          customerName: 'ហួរ សុផល',
-          customerPhone: '097 677 4705',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំកាតគ្រីម៉ូតូ',
-          collateralNote: 'Zoomer-X',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 450000,
-          installmentAmount: 18000,
-          remainingAmount: 414000,
-          interestPerTerm: 3000,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '28/11/2026',
-          endDate: '27/12/2026',
-          paidTerms: 7,
-          paidTermsList: [1, 2, 3, 4, 5, 6, 7],
-          lateTerms: 3,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202605',
-          branch: 'KKD',
-          customerId: 'C-014',
-          customerName: 'ហួរ ឆេងហ៊ាន់',
-          customerPhone: '096 500 9799',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំម៉ូតូ',
-          collateralNote: 'Click 125i',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 870000,
-          installmentAmount: 34500,
-          remainingAmount: 931500,
-          interestPerTerm: 5500,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '27/11/2026',
-          endDate: '26/12/2026',
-          paidTerms: 3,
-          paidTermsList: [1, 2, 3],
-          lateTerms: 4,
-          status: 'ACTIVE',
-          guarantorName: 'នៅ រុន',
-          guarantorPhone: '012 445 889'
-        },
-        {
-          code: 'KKD-202604',
-          branch: 'KKD',
-          customerId: 'C-015',
-          customerName: 'ម៉ៅ សុខលី',
-          customerPhone: '096 882 3410',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំមាស',
-          collateralNote: 'ខ្សែកមាស ៤ ជី',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ថន សុវណ្ណ',
-          principal: 750000,
-          installmentAmount: 30000,
-          remainingAmount: 780000,
-          interestPerTerm: 5000,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '26/11/2026',
-          endDate: '25/12/2026',
-          paidTerms: 4,
-          paidTermsList: [1, 2, 3, 4],
-          lateTerms: 1,
-          status: 'ACTIVE',
-          guarantorName: 'គង់ រតនៈ',
-          guarantorPhone: '081 554 789'
-        },
-        {
-          code: 'KKD-202603',
-          branch: 'KKD',
-          customerId: 'C-016',
-          customerName: 'យឹម វណ្ណា',
-          customerPhone: '012 678 901',
-          loanCategory: 'Pawn Loan',
-          collateral: 'បញ្ចាំប្លង់ដី',
-          collateralNote: 'ដីភូមិស៊ីធរកណ្តាល',
-          lender: 'ប៉ែន លីណា',
-          officer: 'សុខ ដារ៉ា',
-          principal: 1500000,
-          installmentAmount: 58000,
-          remainingAmount: 1392000,
-          interestPerTerm: 8000,
-          terms: 30,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '25/11/2026',
-          endDate: '24/12/2026',
-          paidTerms: 6,
-          paidTermsList: [1, 2, 3, 4, 5, 6],
-          lateTerms: 0,
-          status: 'ACTIVE',
-          guarantorName: 'ស៊ុន ចាន់នី',
-          guarantorPhone: '097 334 1122'
-        },
-        {
-          code: 'KKD-202602',
-          branch: 'KKD',
-          customerId: 'C-017',
-          customerName: 'ស៊ុន ចាន់នី',
-          customerPhone: '097 334 1122',
-          loanCategory: 'Individual Loan',
-          collateral: 'មិនមានទ្រព្យធានា',
-          collateralNote: 'កម្ចីផ្ទាល់ខ្លួន',
-          lender: 'ប៉ែន លីណា',
-          officer: 'ប៉ែន លីណា',
-          principal: 400000,
-          installmentAmount: 23500,
-          remainingAmount: 352500,
-          interestPerTerm: 3500,
-          terms: 20,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '24/11/2026',
-          endDate: '13/12/2026',
-          paidTerms: 5,
-          paidTermsList: [1, 2, 3, 4, 5],
-          lateTerms: 0,
-          status: 'ACTIVE',
-          guarantorName: 'ម៉ៅ សុខលី',
-          guarantorPhone: '096 882 3410'
-        },
-        {
-          code: 'KKD-202601',
-          branch: 'KKD',
-          customerId: 'C-018',
-          customerName: 'គង់ រតនៈ',
-          customerPhone: '081 554 789',
-          loanCategory: 'Pawn Loan',
-          collateral: 'គ្រឿងអេឡិចត្រូនិក',
-          collateralNote: 'iPhone 15 Pro Max',
-          lender: 'ប៉ែន លីណា',
-          officer: 'កែវ វិសាល',
-          principal: 650000,
-          installmentAmount: 30500,
-          remainingAmount: 610000,
-          interestPerTerm: 4500,
-          terms: 25,
-          frequency: 'រាល់ថ្ងៃមិនដក',
-          startDate: '23/11/2026',
-          endDate: '17/12/2026',
-          paidTerms: 5,
-          paidTermsList: [1, 2, 3, 4, 5],
-          lateTerms: 0,
-          status: 'ACTIVE',
-          guarantorName: 'យឹម វណ្ណា',
-          guarantorPhone: '012 678 901'
-        }
+        { code: 'KKD-202622', branch: 'KKD', customerId: 'C-019', customerName: 'សុខ សារឿន', customerPhone: '096 915 76 93', loanCategory: 'Individual Loan', collateral: 'ទ្រព្យធានាផ្ទាល់ខ្លួន', collateralNote: '', lender: 'ប៉ែន លីណា', officer: 'សុខ ដារ៉ា', principal: 800000, installmentAmount: 28500, remainingAmount: 1140000, interestPerTerm: 8500, terms: 40, frequency: 'រាល់ថ្ងៃមិនដក', requestDate: '03/12/2026', startDate: '04/12/2026', endDate: '12/01/2027', paidTerms: 0, paidTermsList: [], lateTerms: 0, status: 'ACTIVE', guarantorName: '', guarantorGender: 'ប្រុស (Male)', guarantorDob: '01/01/1980', guarantorNid: '060321795', guarantorPhone: '096 87 14 056', guarantorAddr: 'បឹងក្រចាប់ត្បូង,ព្រែកតាមាក់,ខ្សាច់កណ្ដាល,កណ្ដាល' },
+        { code: 'KKD-202621', branch: 'KKD', customerId: 'C-010', customerName: 'លីម ដាង', customerPhone: '096 496 4065', loanCategory: 'Individual Loan', collateral: 'ទ្រព្យធានាផ្ទាល់ខ្លួន', collateralNote: '', lender: 'ប៉ែន លីណា', officer: 'សុខ ដារ៉ា', principal: 400000, installmentAmount: 20000.33, remainingAmount: 600010, interestPerTerm: 6667, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', requestDate: '02/12/2026', startDate: '03/12/2026', endDate: '01/01/2027', paidTerms: 0, paidTermsList: [], lateTerms: 0, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorGender: 'ប្រុស (Male)', guarantorDob: '12/08/1986', guarantorNid: '020771945', guarantorPhone: '012 445 889', guarantorAddr: 'ពុកឫស្សី, ខ្សាច់កណ្ដាល, កណ្ដាល' },
+        { code: 'KKD-202620', branch: 'KKD', customerId: 'C-001', customerName: 'ចាន់ ដា', customerPhone: '096 376 8910', loanCategory: 'Individual Loan', collateral: 'បញ្ចាំកាតគ្រីម៉ូតូ', collateralNote: '1AB-1234', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 300000, installmentAmount: 16000, remainingAmount: 448000, interestPerTerm: 6000, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', requestDate: '28/11/2026', startDate: '28/11/2026', endDate: '27/12/2026', paidTerms: 2, paidTermsList: [1, 2], lateTerms: 1, status: 'ACTIVE', guarantorName: 'ឆេង សុខខេង', guarantorPhone: '096 376 8910' },
+        { code: 'KKD-202619', branch: 'KKD', customerId: 'C-002', customerName: 'ឆេង សុខខេង', customerPhone: '0969799993', loanCategory: 'Individual Loan', collateral: 'ទ្រព្យធានាផ្ទាល់ខ្លួន', collateralNote: '', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 200000, installmentAmount: 10499.67, remainingAmount: 314990, interestPerTerm: 3833, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', requestDate: '28/11/2026', startDate: '28/11/2026', endDate: '27/12/2026', paidTerms: 0, paidTermsList: [], lateTerms: 2, status: 'ACTIVE', guarantorName: 'ចាន់ ដា', guarantorPhone: '096 376 8910' },
+        { code: 'KKD-202618', branch: 'KKD', customerId: 'C-003', customerName: 'ស្រេង សុខលាង', customerPhone: '081 895 646', loanCategory: 'Individual Loan', collateral: 'បញ្ចាំមាស', collateralNote: 'ខ្សែកមាស ៥ ជី', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 400000, installmentAmount: 20000.33, remainingAmount: 600010, interestPerTerm: 6667, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '28/11/2026', endDate: '27/12/2026', paidTerms: 0, paidTermsList: [], lateTerms: 3, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202617', branch: 'KKD', customerId: 'C-004', customerName: 'ឆុង ជា', customerPhone: '016 585 401', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំឡាន', collateralNote: 'Toyota Prius 2008', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 900000, installmentAmount: 36000, remainingAmount: 1080000, interestPerTerm: 6000, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '28/11/2026', endDate: '27/12/2026', paidTerms: 0, paidTermsList: [], lateTerms: 3, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202616', branch: 'KKD', customerId: 'C-005', customerName: 'ឈាង សុខកុយ', customerPhone: '015 363 605', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំកាតគ្រីឡាន', collateralNote: 'Camry Hybrid', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 600000, installmentAmount: 24200, remainingAmount: 726000, interestPerTerm: 4200, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '27/11/2026', endDate: '26/12/2026', paidTerms: 0, paidTermsList: [], lateTerms: 4, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202615', branch: 'KKD', customerId: 'C-005', customerName: 'ឈាង សុខកុយ', customerPhone: '015 363 605', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំមាស', collateralNote: 'ចិញ្ចៀនមាស ៣ ជី', lender: 'ប៉ែន លីណា', officer: 'កែវ វិសាល', principal: 900000, installmentAmount: 36500, remainingAmount: 1095000, interestPerTerm: 6500, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '27/11/2026', endDate: '26/12/2026', paidTerms: 0, paidTermsList: [], lateTerms: 4, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202614', branch: 'KKD', customerId: 'C-006', customerName: 'វិចិត្រ កញ្ញា', customerPhone: '097 916 47 28', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំកាតគ្រីម៉ូតូ', collateralNote: 'Scoopy 2024', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 570000, installmentAmount: 22800, remainingAmount: 638400, interestPerTerm: 3800, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '28/11/2026', endDate: '27/12/2026', paidTerms: 2, paidTermsList: [1, 2], lateTerms: 3, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202613', branch: 'KKD', customerId: 'C-007', customerName: 'សេង សុខណេង', customerPhone: '012 245 987', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំម៉ូតូ', collateralNote: 'PCX 2022', lender: 'ប៉ែន លីណា', officer: 'សុខ ដារ៉ា', principal: 855000, installmentAmount: 34000, remainingAmount: 952000, interestPerTerm: 5500, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '28/11/2026', endDate: '27/12/2026', paidTerms: 2, paidTermsList: [1, 2], lateTerms: 3, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202612', branch: 'KKD', customerId: 'C-008', customerName: 'ពៅ ស៊ីថាន', customerPhone: '012 245 987', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំប្លង់ដី', collateralNote: 'ដីភូមិព្រែកលួង', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 855000, installmentAmount: 34000, remainingAmount: 1020000, interestPerTerm: 5500, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '26/11/2026', endDate: '25/12/2026', paidTerms: 0, paidTermsList: [], lateTerms: 5, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202611', branch: 'KKD', customerId: 'C-009', customerName: 'សូត្រ សុខរឿន', customerPhone: '096 835 66 04', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំកាតគ្រីម៉ូតូ', collateralNote: 'Wave RSX', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 780000, installmentAmount: 31000, remainingAmount: 868000, interestPerTerm: 5000, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '28/11/2026', endDate: '27/12/2026', paidTerms: 2, paidTermsList: [1, 2], lateTerms: 3, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202610', branch: 'KKD', customerId: 'C-010', customerName: 'លីម ដាង', customerPhone: '096 496 4065', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំម៉ូតូ', collateralNote: 'MSX 125', lender: 'ប៉ែន លីណា', officer: 'កែវ វិសាល', principal: 600000, installmentAmount: 24000, remainingAmount: 672000, interestPerTerm: 4000, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '28/11/2026', endDate: '27/12/2026', paidTerms: 2, paidTermsList: [1, 2], lateTerms: 3, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202609', branch: 'KKD', customerId: 'C-011', customerName: 'នាង នឿន', customerPhone: '016 44 24 20', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំមាស', collateralNote: 'ខ្សែដៃមាស ២ ជី', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 600000, installmentAmount: 24000, remainingAmount: 720000, interestPerTerm: 4000, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '25/11/2026', endDate: '24/12/2026', paidTerms: 0, paidTermsList: [], lateTerms: 6, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202607', branch: 'KKD', customerId: 'C-012', customerName: 'រ៉ុម សេរី', customerPhone: '096 720 5827', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំឡាន', collateralNote: 'Highlander 2004', lender: 'ប៉ែន លីណា', officer: 'សុខ ដារ៉ា', principal: 1140000, installmentAmount: 35000, remainingAmount: 1190000, interestPerTerm: 6500, terms: 40, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '26/11/2026', endDate: '04/01/2027', paidTerms: 6, paidTermsList: [1, 2, 3, 4, 5, 6], lateTerms: 5, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202606', branch: 'KKD', customerId: 'C-013', customerName: 'ហួរ សុផល', customerPhone: '097 677 4705', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំកាតគ្រីម៉ូតូ', collateralNote: 'Zoomer-X', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 450000, installmentAmount: 18000, remainingAmount: 414000, interestPerTerm: 3000, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '28/11/2026', endDate: '27/12/2026', paidTerms: 7, paidTermsList: [1, 2, 3, 4, 5, 6, 7], lateTerms: 3, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202605', branch: 'KKD', customerId: 'C-014', customerName: 'ហួរ ឆេងហ៊ាន់', customerPhone: '096 500 9799', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំម៉ូតូ', collateralNote: 'Click 125i', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 870000, installmentAmount: 34500, remainingAmount: 931500, interestPerTerm: 5500, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '27/11/2026', endDate: '26/12/2026', paidTerms: 3, paidTermsList: [1, 2, 3], lateTerms: 4, status: 'ACTIVE', guarantorName: 'នៅ រុន', guarantorPhone: '012 445 889' },
+        { code: 'KKD-202604', branch: 'KKD', customerId: 'C-015', customerName: 'ម៉ៅ សុខលី', customerPhone: '096 882 3410', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំមាស', collateralNote: 'ខ្សែកមាស ៤ ជី', lender: 'ប៉ែន លីណា', officer: 'ថន សុវណ្ណ', principal: 750000, installmentAmount: 30000, remainingAmount: 780000, interestPerTerm: 5000, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '26/11/2026', endDate: '25/12/2026', paidTerms: 4, paidTermsList: [1, 2, 3, 4], lateTerms: 1, status: 'ACTIVE', guarantorName: 'គង់ រតនៈ', guarantorPhone: '081 554 789' },
+        { code: 'KKD-202603', branch: 'KKD', customerId: 'C-016', customerName: 'យឹម វណ្ណា', customerPhone: '012 678 901', loanCategory: 'Pawn Loan', collateral: 'បញ្ចាំប្លង់ដី', collateralNote: 'ដីភូមិស៊ីធរកណ្តាល', lender: 'ប៉ែន លីណា', officer: 'សុខ ដារ៉ា', principal: 1500000, installmentAmount: 58000, remainingAmount: 1392000, interestPerTerm: 8000, terms: 30, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '25/11/2026', endDate: '24/12/2026', paidTerms: 6, paidTermsList: [1, 2, 3, 4, 5, 6], lateTerms: 0, status: 'ACTIVE', guarantorName: 'ស៊ុន ចាន់នី', guarantorPhone: '097 334 1122' },
+        { code: 'KKD-202602', branch: 'KKD', customerId: 'C-017', customerName: 'ស៊ុន ចាន់នី', customerPhone: '097 334 1122', loanCategory: 'Individual Loan', collateral: 'មិនមានទ្រព្យធានា', collateralNote: 'កម្ចីផ្ទាល់ខ្លួន', lender: 'ប៉ែន លីណា', officer: 'ប៉ែន លីណា', principal: 400000, installmentAmount: 23500, remainingAmount: 352500, interestPerTerm: 3500, terms: 20, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '24/11/2026', endDate: '13/12/2026', paidTerms: 5, paidTermsList: [1, 2, 3, 4, 5], lateTerms: 0, status: 'ACTIVE', guarantorName: 'ម៉ៅ សុខលី', guarantorPhone: '096 882 3410' },
+        { code: 'KKD-202601', branch: 'KKD', customerId: 'C-018', customerName: 'គង់ រតនៈ', customerPhone: '081 554 789', loanCategory: 'Pawn Loan', collateral: 'គ្រឿងអេឡិចត្រូនិក', collateralNote: 'iPhone 15 Pro Max', lender: 'ប៉ែន លីណា', officer: 'កែវ វិសាល', principal: 650000, installmentAmount: 30500, remainingAmount: 610000, interestPerTerm: 4500, terms: 25, frequency: 'រាល់ថ្ងៃមិនដក', startDate: '23/11/2026', endDate: '17/12/2026', paidTerms: 5, paidTermsList: [1, 2, 3, 4, 5], lateTerms: 0, status: 'ACTIVE', guarantorName: 'យឹម វណ្ណា', guarantorPhone: '012 678 901' }
       ],
       alertLogs: [
-        {
-          code: 'KKD-202620',
-          customerName: 'ចាន់ ដា',
-          phone: '096 376 8910',
-          message: 'រំលឹកការបង់ប្រាក់លើកទី 03 ចំនួន 16,000 ៛ (ថ្ងៃទី 28/11/2026)',
-          time: '08:15'
-        },
-        {
-          code: 'KKD-202619',
-          customerName: 'ឆេង សុខខេង',
-          phone: '0969799993',
-          message: 'រំលឹកការបង់ប្រាក់លើកទី 01 ចំនួន 10,500 ៛',
-          time: '08:30'
-        }
+        { code: 'KKD-202620', customerName: 'ចាន់ ដា', phone: '096 376 8910', message: 'រំលឹកការបង់ប្រាក់លើកទី 03 ចំនួន 16,000 ៛ (ថ្ងៃទី 28/11/2026)', time: '08:15' },
+        { code: 'KKD-202619', customerName: 'ឆេង សុខខេង', phone: '0969799993', message: 'រំលឹកការបង់ប្រាក់លើកទី 01 ចំនួន 10,500 ៛', time: '08:30' }
       ],
       savings: [
         { id: 'SAV-01', title: 'ទុនបង្វិលប្រចាំសាខាកណ្តាល', owner: 'ប៉ែន លីណា', target: 10000000, saved: 4500000 },
@@ -3844,6 +3359,10 @@
     let selectedA4LineEl = null;
     let selectedAppLineEl = null;
     let appLineSelectMode = false;
+    let a4ApplyAllPlaces = false;
+    let a4UndoStack = [];
+    let a4RedoStack = [];
+    let savedA4Range = null;
     let _saveTimer = null;
 
     // ប្រព័ន្ធត្រួតពិនិត្យ និងជួសជុលរចនាសម្ព័ន្ធទិន្នន័យឱ្យត្រឹមត្រូវ ១០០% មុនពេលប្រើប្រាស់
@@ -3939,25 +3458,11 @@
           if (!Array.isArray(appState.savings)) appState.savings = [];
           if (!Array.isArray(appState.savingsLedger)) appState.savingsLedger = JSON.parse(JSON.stringify(DEFAULT_STATE.savingsLedger));
           if (!Array.isArray(appState.alertLogs)) appState.alertLogs = [];
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          if (typeof window.pushStateToCloud === 'function' && !window._isApplyingCloudSnapshot) {
+            window.pushStateToCloud(appState);
+          }
         } catch (e) {
-          console.warn('Storage quota warning:', e);
-          if (Array.isArray(appState.alertLogs) && appState.alertLogs.length > 3) {
-            appState.alertLogs = appState.alertLogs.slice(0, 3);
-          }
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            return;
-          } catch (err2) {}
-          if (appState.settings && (appState.settings.bankQrUrl || appState.settings.logoUrl)) {
-            appState.settings.bankQrUrl = '';
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-              showToast('បានសម្អាតរូប QR បណ្តោះអាសន្ន ដើម្បីរក្សាទុកទិន្នន័យបានជាប់!', 'error');
-              return;
-            } catch (err3) {}
-          }
-          showToast('ទំហំផ្ទុកជិតពេញ សូមទាញយក Backup ឬប្រើរូបភាពទំហំតូច!', 'error');
+          console.warn('State sync warning:', e);
         }
       };
       if (immediate) {
@@ -3965,7 +3470,7 @@
         performSave();
       } else {
         clearTimeout(_saveTimer);
-        _saveTimer = setTimeout(performSave, 120);
+        _saveTimer = setTimeout(performSave, 180);
       }
     }
 
@@ -4254,7 +3759,7 @@
     function printA4Document() {
       const wasMobilePreview = document.body.classList.contains('preview-mobile-frame');
       if (wasMobilePreview) document.body.classList.remove('preview-mobile-frame');
-      closeWordMiniToolbar();
+      document.querySelectorAll('.a4-line-selected').forEach(node => node.classList.remove('a4-line-selected'));
       const outer = document.getElementById('a4-preview-outer');
       const sheet = document.getElementById('a4-print-sheet');
       if (outer) outer.style.height = '';
@@ -4281,17 +3786,6 @@
       if (!mainArea) return;
       const topPos = target === 'bottom' ? mainArea.scrollHeight : Number(target) || 0;
       mainArea.scrollTo({ top: topPos, behavior: 'smooth' });
-    }
-
-    function scrollLoansHorizontal(deltaX = 0) {
-      const wrap = document.getElementById('loans-table-scroll-wrap');
-      if (wrap) {
-        wrap.scrollBy({ left: deltaX, behavior: 'smooth' });
-      }
-      const schedWrap = document.getElementById('schedule-table-scroll-wrap');
-      if (schedWrap) {
-        schedWrap.scrollBy({ left: deltaX, behavior: 'smooth' });
-      }
     }
 
     function setupIndependentScrollLock() {
@@ -5346,8 +4840,8 @@
       reader.onload = () => {
         try {
           const restored = JSON.parse(reader.result);
-          appState = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...restored };
-          saveState();
+          appState = sanitizeAndMigrateState(restored);
+          saveState(true);
           initAppData();
           showToast('បានស្ដារទិន្នន័យពីឯកសារ Backup ជោគជ័យ!');
         } catch (err) {
@@ -5497,7 +4991,18 @@
     function renderLoansTable() {
       const query = (document.getElementById('loan-search-input')?.value || '').toLowerCase();
       const tbody = document.getElementById('loans-table-body');
+      const titleEl = document.getElementById('loans-page-title');
       if (!tbody) return;
+
+      const filterTitles = {
+        ALL: 'បញ្ជីប្រាក់កម្ចីទាំងអស់',
+        PENDING: 'បញ្ជីកម្ចីរង់ចាំការអនុម័ត',
+        APPROVED: 'បញ្ជីកម្ចីបានអនុម័ត',
+        ACTIVE: 'បញ្ជីកម្ចីកំពុងដំណើរការ',
+        COMPLETED: 'បញ្ជីកម្ចីបានបញ្ចប់',
+        BAD: 'បញ្ជីកម្ចីខូច'
+      };
+      if (titleEl) titleEl.textContent = filterTitles[currentLoanFilter] || 'បញ្ជីប្រាក់កម្ចីទាំងអស់';
 
       const filtered = appState.loans.filter(l => {
         const t = calcLoanTotals(l);
@@ -5516,6 +5021,10 @@
       };
 
       tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs sm:text-sm">មិនមានទិន្នន័យកិច្ចសន្យាកម្ចីតាមលក្ខខណ្ឌនេះទេ។</td></tr>`;
+        return;
+      }
       filtered.forEach(l => {
         const t = calcLoanTotals(l);
         const effStatus = t.paidCount >= l.terms ? 'COMPLETED' : (l.status || 'ACTIVE');
@@ -5599,10 +5108,10 @@
 
       document.getElementById('edit-guar-name').value = loan.guarantorName || '';
       document.getElementById('edit-guar-gender').value = loan.guarantorGender || 'ប្រុស (Male)';
-      document.getElementById('edit-guar-dob').value = loan.guarantorDob || '01/01/1980';
-      document.getElementById('edit-guar-nid').value = loan.guarantorNid || '060321795';
-      document.getElementById('edit-guar-phone').value = loan.guarantorPhone || '096 87 14 056';
-      document.getElementById('edit-guar-addr').value = loan.guarantorAddr || cust.addr || '';
+      document.getElementById('edit-guar-dob').value = loan.guarantorDob || '';
+      document.getElementById('edit-guar-nid').value = loan.guarantorNid || '';
+      document.getElementById('edit-guar-phone').value = loan.guarantorPhone || '';
+      document.getElementById('edit-guar-addr').value = loan.guarantorAddr || '';
       document.getElementById('edit-loan-collateral').value = loan.collateral || 'ទ្រព្យធានាផ្ទាល់ខ្លួន';
       document.getElementById('edit-loan-collateral-note').value = loan.collateralNote || '';
 
@@ -6039,7 +5548,9 @@
       }
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const msgText = `រំលឹកការបង់ប្រាក់លើកទី ${nextTerm} ចំនួន ${formatKHR(t.instTotal)} (យឺត ${loan.lateTerms || 0} លើក)`;
+      const orgName = appState.settings.orgKh || 'ហាងបញ្ចាំ វីរៈសាល';
+      const lateCount = Number(loan.lateTerms) || 0;
+      const msgText = `[${orgName}] សូមជូនដំណឹងដល់អតិថិជន ${loan.customerName} (${loan.code})៖ ដល់ពេលបង់ប្រាក់លើកទី ${String(nextTerm).padStart(2, '0')} ចំនួន ${formatKHR(t.instTotal)}${lateCount > 0 ? ` (យឺត ${lateCount} លើក)` : ''}។ សូមអរគុណ!`;
 
       if (!Array.isArray(appState.alertLogs)) appState.alertLogs = [];
       appState.alertLogs.unshift({
@@ -6051,7 +5562,29 @@
       });
       saveState();
       renderAlertHistory();
-      showToast(`បានផ្ញើសារ Alert ទៅកាន់ ${loan.customerName} (${loan.customerPhone}) រួចរាល់!`);
+
+      // បញ្ជូនសារទៅ Telegram Bot ប្រសិនបើបានកំណត់ Bot Token និង Chat ID
+      const ac = appState.settings.alertConfig || {};
+      if (ac.tgToken && ac.tgChat) {
+        fetch(`https://api.telegram.org/bot${encodeURIComponent(ac.tgToken)}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: ac.tgChat, text: msgText })
+        }).catch(() => {});
+      }
+
+      // បើកកម្មវិធីផ្ញើសារ SMS លើទូរស័ព្ទដោយស្វ័យប្រវត្តិ (ប្រសិនបើជ្រើសរើស Phone SMS Mode)
+      const cleanPhone = String(loan.customerPhone || '').replace(/[^0-9+]/g, '');
+      if (ac.smsMode !== 'GATEWAY' && cleanPhone) {
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const sep = isIOS ? '&' : '?';
+        const smsUri = `sms:${cleanPhone}${sep}body=${encodeURIComponent(msgText)}`;
+        const link = document.createElement('a');
+        link.href = smsUri;
+        link.click();
+      }
+
+      showToast(`បានកត់ត្រា និងផ្ញើសារ Alert ទៅកាន់ ${loan.customerName} (${loan.customerPhone}) រួចរាល់!`);
     }
 
     function renderRepaymentsTable() {
@@ -6642,15 +6175,42 @@
           <td class="py-3 px-4">${c.gender}</td>
           <td class="py-3 px-4">${c.nid || '-'}</td>
           <td class="py-3 px-4">${c.phone}</td>
-          <td class="py-3 px-4">${c.addr}</td>
+          <td class="py-3 px-4">
+            <div class="flex items-center justify-between gap-2">
+              <span>${c.addr}</span>
+              <button type="button" onclick="deleteCustomer('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600 text-xs font-semibold shrink-0 cursor-pointer" title="លុបអតិថិជន">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </td>
         </tr>
       `).join('');
     }
 
+    function deleteCustomer(id) {
+      const hasLoan = appState.loans.some(l => l.customerId === id);
+      if (hasLoan) {
+        showToast('មិនអាចលុបអតិថិជនដែលកំពុងមានកិច្ចសន្យាកម្ចីបានទេ!', 'error');
+        return;
+      }
+      openConfirmDialog(`តើអ្នកពិតជាចង់លុបអតិថិជនលេខកូដ ${id} ចេញពីបញ្ជីមែនទេ?`, () => {
+        appState.customers = appState.customers.filter(c => c.id !== id);
+        saveState(true);
+        renderCustomersTable();
+        populateCreateLoanDropdowns();
+        showToast(`បានលុបអតិថិជន ${id} រួចរាល់!`);
+      });
+    }
+
     function handleAddCustomer(e) {
       e.preventDefault();
+      let maxNum = 0;
+      appState.customers.forEach(c => {
+        const m = String(c.id || '').match(/\d+/);
+        if (m) maxNum = Math.max(maxNum, Number(m[0]));
+      });
       const newCust = {
-        id: 'C-' + String(appState.customers.length + 1).padStart(3, '0'),
+        id: 'C-' + String(maxNum + 1).padStart(3, '0'),
         name: document.getElementById('cust-name').value.trim(),
         gender: document.getElementById('cust-gender').value,
         dob: document.getElementById('cust-dob').value.trim() || '01/01/1990',
@@ -6662,6 +6222,7 @@
       saveState(true);
       e.target.reset();
       renderCustomersTable();
+      populateCreateLoanDropdowns();
       showToast(`បានបន្ថែមអតិថិជន ${newCust.name} រួចរាល់!`);
     }
 
@@ -6907,8 +6468,17 @@
     function renderReportsTable() {
       const tbody = document.getElementById('reports-table-body');
       if (!tbody) return;
+      const statusTextMap = {
+        ACTIVE: { label: 'កំពុងដំណើរការ', cls: 'bg-emerald-100 text-emerald-700' },
+        PENDING: { label: 'រង់ចាំអនុម័ត', cls: 'bg-amber-100 text-amber-800' },
+        APPROVED: { label: 'បានអនុម័ត', cls: 'bg-indigo-100 text-indigo-800' },
+        COMPLETED: { label: 'បានបញ្ចប់', cls: 'bg-teal-100 text-teal-800' },
+        BAD: { label: 'កម្ចីខូច', cls: 'bg-rose-100 text-rose-700' }
+      };
       tbody.innerHTML = appState.loans.map(l => {
         const t = calcLoanTotals(l);
+        const effStatus = t.paidCount >= l.terms ? 'COMPLETED' : (l.status || 'ACTIVE');
+        const stInfo = statusTextMap[effStatus] || statusTextMap.ACTIVE;
         return `
           <tr>
             <td class="py-3 px-4 font-bold text-teal-700 dark:text-cyan-400">${l.code}</td>
@@ -6917,7 +6487,7 @@
             <td class="py-3 px-4 font-bold">${formatKHR(l.principal)}</td>
             <td class="py-3 px-4 font-bold text-emerald-600">${formatKHR(t.paidAmount)}</td>
             <td class="py-3 px-4 font-bold text-rose-600">${formatKHR(t.remaining)}</td>
-            <td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">កំពុងដំណើរការ</span></td>
+            <td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full ${stInfo.cls} text-xs font-semibold">${stInfo.label}</span></td>
           </tr>
         `;
       }).join('');
@@ -6981,46 +6551,104 @@
 
     function syncDocStyleControls() {
       const s = appState.settings;
-      const fontSel = document.getElementById('doc-font-select');
-      const primInput = document.getElementById('doc-primary-color');
-      const textInput = document.getElementById('doc-text-color');
+      const fontSel = document.getElementById('a4-fmt-font');
+      const primInput = document.getElementById('a4-fmt-primary-input');
+      const textInput = document.getElementById('a4-fmt-color-input');
+      const textBar = document.getElementById('a4-fmt-color-bar');
+      const textBox = document.getElementById('a4-fmt-color-box');
       if (fontSel && s.docFontFamily) fontSel.value = s.docFontFamily;
       if (primInput) primInput.value = s.docPrimaryColor || '#054d5c';
-      if (textInput) textInput.value = s.docTextColor || '#0f172a';
+      const txtHex = s.docTextColor && s.docTextColor !== '#0f172a' ? s.docTextColor : '#dc2626';
+      if (textInput) textInput.value = txtHex;
+      if (textBar) textBar.style.backgroundColor = txtHex;
+      if (textBox) textBox.style.backgroundColor = txtHex;
+      syncContractTitleFrameControls();
+      updateA4UndoRedoButtons();
     }
 
-    async function updateDocTypography(kind, val) {
+    function getContractTitleFrameStyle(docType) {
+      if (!appState.settings.titleFrameStyles) {
+        appState.settings.titleFrameStyles = { PAWN_CONTRACT: 'PILL', LOAN_CONTRACT: 'PILL' };
+      }
+      return appState.settings.titleFrameStyles[docType] || 'PILL';
+    }
+
+    function syncContractTitleFrameControls() {
+      const wrap = document.getElementById('a4-title-frame-controls');
+      const sel = document.getElementById('a4-title-frame-style');
+      const removeBtn = document.getElementById('a4-btn-remove-frame');
+      const isContractDoc = currentDocType === 'PAWN_CONTRACT' || currentDocType === 'LOAN_CONTRACT';
+
+      if (wrap) {
+        wrap.classList.toggle('hidden', !isContractDoc);
+        wrap.classList.toggle('inline-flex', isContractDoc);
+      }
+      if (!isContractDoc) return;
+
+      const mode = getContractTitleFrameStyle(currentDocType);
+      if (sel) sel.value = mode;
+      if (removeBtn) {
+        if (mode === 'NONE') {
+          removeBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-2xs flex items-center gap-1 cursor-pointer transition';
+          removeBtn.innerHTML = '<i class="fa-solid fa-rotate-left text-[11px]"></i> <span>ដាក់ស៊ុំវិញ</span>';
+        } else {
+          removeBtn.className = 'px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-2xs flex items-center gap-1 cursor-pointer transition';
+          removeBtn.innerHTML = '<i class="fa-solid fa-ban text-[11px]"></i> <span>លុបស៊ុំចោល</span>';
+        }
+      }
+    }
+
+    function setContractTitleFrameStyle(mode) {
+      pushA4UndoState();
+      if (!appState.settings.titleFrameStyles) {
+        appState.settings.titleFrameStyles = { PAWN_CONTRACT: 'PILL', LOAN_CONTRACT: 'PILL' };
+      }
+      appState.settings.titleFrameStyles[currentDocType] = mode;
+      saveState(true);
+      syncContractTitleFrameControls();
+      renderA4Document();
+      const names = {
+        PILL: 'ម៉ូដមូលទ្រវែង (Pill Gold)',
+        ROUNDED_BOX: 'ម៉ូដស៊ុំជ្រុងទាល',
+        DOUBLE_BORDER: 'ម៉ូដស៊ុំគែមឌុប',
+        OUTLINE_LIGHT: 'ម៉ូដស៊ុំផ្ទៃសគែមពណ៌',
+        TOP_BOTTOM_LINE: 'ម៉ូដបន្ទាត់លើ-ក្រោម',
+        NONE: 'បានលុបស៊ុំចោល (គ្មានស៊ុំ)'
+      };
+      showToast(`ស៊ុំចំណងជើង៖ ${names[mode] || mode}`);
+    }
+
+    function removeContractTitleFrame() {
+      const currentMode = getContractTitleFrameStyle(currentDocType);
+      setContractTitleFrameStyle(currentMode === 'NONE' ? 'PILL' : 'NONE');
+    }
+
+    function updateDocTypography(kind, val) {
       if (kind === 'font') {
         appState.settings.docFontFamily = val;
       } else if (kind === 'primary') {
         appState.settings.docPrimaryColor = val;
-        const primInput = document.getElementById('doc-primary-color');
-        if (primInput) primInput.value = val;
       } else if (kind === 'text') {
         appState.settings.docTextColor = val;
-        const textInput = document.getElementById('doc-text-color');
-        if (textInput) textInput.value = val;
       }
       saveState();
-      try {await updateDoc(doc(db, ‘settings’, ‘your-doc-id’), appState.settings);
-} catch (e) {
-console.error(e);
-}    
       renderA4Document();
     }
 
     function resetDocTypography() {
+      pushA4UndoState();
       appState.settings.docFontFamily = "'Battambang', 'Noto Sans Khmer', sans-serif";
       appState.settings.docPrimaryColor = '#054d5c';
       appState.settings.docTextColor = '#0f172a';
       appState.settings.docLineOverrides = {};
+      appState.settings.titleFrameStyles = { PAWN_CONTRACT: 'PILL', LOAN_CONTRACT: 'PILL' };
       appState.settings.titleBadgeStyles = JSON.parse(JSON.stringify(DEFAULT_STATE.settings.titleBadgeStyles));
       selectedA4LineEl = null;
-      closeWordMiniToolbar();
+      document.querySelectorAll('.a4-line-selected').forEach(node => node.classList.remove('a4-line-selected'));
       saveState(true);
       syncDocStyleControls();
       renderA4Document();
-      showToast('បានកំណត់ហ្វុន ពណ៌ និងស៊ុំឯកសារ A4 ត្រឡប់ទៅដើមវិញ!');
+      showToast('បានកំណត់ហ្វុន ពណ៌ និងទម្រង់ឯកសារ A4 ត្រឡប់ទៅដើមវិញ!');
     }
 
     function rgbToHexSafe(rgbStr) {
@@ -7031,7 +6659,107 @@ console.error(e);
       return '#' + [m[0], m[1], m[2]].map(x => Number(x).toString(16).padStart(2, '0')).join('');
     }
 
-    function selectA4EditableLine(el, clickEvent = null) {
+    function captureA4StyleSnapshot() {
+      return JSON.stringify({
+        docFontFamily: appState.settings.docFontFamily,
+        docPrimaryColor: appState.settings.docPrimaryColor,
+        docTextColor: appState.settings.docTextColor,
+        docLineOverrides: appState.settings.docLineOverrides || {},
+        titleFrameStyles: appState.settings.titleFrameStyles || { PAWN_CONTRACT: 'PILL', LOAN_CONTRACT: 'PILL' },
+        titleBadgeStyles: appState.settings.titleBadgeStyles || {}
+      });
+    }
+
+    function pushA4UndoState() {
+      a4UndoStack.push(captureA4StyleSnapshot());
+      if (a4UndoStack.length > 30) a4UndoStack.shift();
+      a4RedoStack = [];
+      updateA4UndoRedoButtons();
+    }
+
+    function updateA4UndoRedoButtons() {
+      const uBtn = document.getElementById('a4-btn-undo');
+      const rBtn = document.getElementById('a4-btn-redo');
+      if (uBtn) uBtn.disabled = a4UndoStack.length === 0;
+      if (rBtn) rBtn.disabled = a4RedoStack.length === 0;
+    }
+
+    function a4UndoStyle() {
+      if (a4UndoStack.length === 0) return;
+      a4RedoStack.push(captureA4StyleSnapshot());
+      const prev = JSON.parse(a4UndoStack.pop());
+      appState.settings.docFontFamily = prev.docFontFamily;
+      appState.settings.docPrimaryColor = prev.docPrimaryColor;
+      appState.settings.docTextColor = prev.docTextColor;
+      appState.settings.docLineOverrides = prev.docLineOverrides;
+      if (prev.titleFrameStyles) appState.settings.titleFrameStyles = prev.titleFrameStyles;
+      appState.settings.titleBadgeStyles = prev.titleBadgeStyles;
+      saveState(true);
+      syncDocStyleControls();
+      renderA4Document();
+      updateA4UndoRedoButtons();
+      showToast('បានថយក្រោយ (Undo) ការកែទម្រង់អក្សរ!');
+    }
+
+    function a4RedoStyle() {
+      if (a4RedoStack.length === 0) return;
+      a4UndoStack.push(captureA4StyleSnapshot());
+      const next = JSON.parse(a4RedoStack.pop());
+      appState.settings.docFontFamily = next.docFontFamily;
+      appState.settings.docPrimaryColor = next.docPrimaryColor;
+      appState.settings.docTextColor = next.docTextColor;
+      appState.settings.docLineOverrides = next.docLineOverrides;
+      if (next.titleFrameStyles) appState.settings.titleFrameStyles = next.titleFrameStyles;
+      appState.settings.titleBadgeStyles = next.titleBadgeStyles;
+      saveState(true);
+      syncDocStyleControls();
+      renderA4Document();
+      updateA4UndoRedoButtons();
+      showToast('បានទៅមុខវិញ (Redo) ការកែទម្រង់អក្សរ!');
+    }
+
+    function preserveA4SelectionOnToolbar(e) {
+      const sheet = document.getElementById('a4-print-sheet');
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.rangeCount > 0 && sheet && sheet.contains(sel.anchorNode)) {
+        savedA4Range = sel.getRangeAt(0).cloneRange();
+      }
+      if (e && !['SELECT', 'INPUT'].includes(e.target.tagName)) {
+        e.preventDefault();
+      }
+    }
+
+    function getActiveA4Range() {
+      const sheet = document.getElementById('a4-print-sheet');
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.rangeCount > 0 && sheet && sheet.contains(sel.anchorNode)) {
+        return sel.getRangeAt(0);
+      }
+      if (savedA4Range && sheet && sheet.contains(savedA4Range.commonAncestorContainer)) {
+        return savedA4Range;
+      }
+      return null;
+    }
+
+    function toggleA4ApplyAllPlaces() {
+      a4ApplyAllPlaces = !a4ApplyAllPlaces;
+      const btn = document.getElementById('a4-btn-apply-all');
+      if (btn) {
+        btn.className = a4ApplyAllPlaces
+          ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-2xs flex items-center gap-1.5 cursor-pointer transition'
+          : 'px-3.5 py-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-xs shadow-2xs flex items-center gap-1.5 cursor-pointer transition';
+      }
+      if (a4ApplyAllPlaces) {
+        document.querySelectorAll('.a4-line-selected').forEach(node => node.classList.remove('a4-line-selected'));
+        selectedA4LineEl = null;
+        savedA4Range = null;
+      }
+      showToast(a4ApplyAllPlaces
+        ? 'បានបើក «អនុវត្តគ្រប់កន្លែងទាំងអស់» លើឯកសារ A4!'
+        : 'បានប្ដូរទៅកែតាមជួរ ឬពាក្យដែលបានជ្រើស');
+    }
+
+    function selectA4EditableLine(el) {
       const sheet = document.getElementById('a4-print-sheet');
       if (!sheet || !el) return;
       sheet.querySelectorAll('.a4-line-selected').forEach(node => node.classList.remove('a4-line-selected'));
@@ -7043,137 +6771,311 @@ console.error(e);
       const pxNum = Math.round(parseFloat(comp.fontSize) || 12);
       const isBold = Number(comp.fontWeight) >= 600 || comp.fontWeight === 'bold';
       const isItalic = comp.fontStyle === 'italic';
+      const textDec = comp.textDecorationLine || el.style.textDecoration || '';
 
-      const wmtFont = document.getElementById('wmt-font-select');
-      const wmtSize = document.getElementById('wmt-size-select');
-      const wmtColorInput = document.getElementById('wmt-fontcolor-input');
-      const wmtColorBar = document.getElementById('wmt-fontcolor-bar');
-      const wmtBoldBtn = document.getElementById('wmt-btn-bold');
-      const wmtItalicBtn = document.getElementById('wmt-btn-italic');
+      const fontSel = document.getElementById('a4-fmt-font');
+      const sizeSel = document.getElementById('a4-fmt-size');
+      const colorInput = document.getElementById('a4-fmt-color-input');
+      const colorBar = document.getElementById('a4-fmt-color-bar');
+      const colorBox = document.getElementById('a4-fmt-color-box');
+      const boldBtn = document.getElementById('a4-fmt-bold');
+      const italicBtn = document.getElementById('a4-fmt-italic');
+      const underBtn = document.getElementById('a4-fmt-underline');
+      const strikeBtn = document.getElementById('a4-fmt-strike');
+      const alignVal = el.style.textAlign || comp.textAlign || 'left';
+      const normalizedAlign = ['left', 'center', 'right', 'justify'].includes(alignVal) ? alignVal : 'left';
+      updateA4AlignButtonsUI(normalizedAlign);
 
-      if (wmtFont) {
+      if (fontSel) {
         const fam = (comp.fontFamily || '').toLowerCase();
-        if (fam.includes('siemreap')) wmtFont.value = "'Siemreap', 'Noto Sans Khmer', sans-serif";
-        else if (fam.includes('moulpali')) wmtFont.value = "'Moulpali', 'Kantumruy Pro', sans-serif";
-        else if (fam.includes('moul')) wmtFont.value = "'Moul', serif";
-        else if (fam.includes('khmer m1')) wmtFont.value = "'Khmer M1', 'Moul', serif";
-        else if (fam.includes('kantumruy')) wmtFont.value = "'Kantumruy Pro', sans-serif";
-        else if (fam.includes('noto')) wmtFont.value = "'Noto Sans Khmer', sans-serif";
-        else wmtFont.value = "'Battambang', 'Noto Sans Khmer', sans-serif";
+        if (fam.includes('siemreap')) fontSel.value = "'Siemreap', 'Noto Sans Khmer', sans-serif";
+        else if (fam.includes('moulpali')) fontSel.value = "'Moulpali', 'Kantumruy Pro', sans-serif";
+        else if (fam.includes('moul')) fontSel.value = "'Moul', serif";
+        else if (fam.includes('khmer m1')) fontSel.value = "'Khmer M1', 'Moul', serif";
+        else if (fam.includes('kantumruy')) fontSel.value = "'Kantumruy Pro', sans-serif";
+        else if (fam.includes('noto')) fontSel.value = "'Noto Sans Khmer', sans-serif";
+        else fontSel.value = "'Battambang', 'Noto Sans Khmer', sans-serif";
       }
-      if (wmtSize) {
-        const closest = Array.from(wmtSize.options).reduce((prev, curr) =>
+      if (sizeSel) {
+        const closest = Array.from(sizeSel.options).reduce((prev, curr) =>
           Math.abs(Number(curr.value) - pxNum) < Math.abs(Number(prev.value) - pxNum) ? curr : prev
         );
-        if (closest) wmtSize.value = closest.value;
+        if (closest) sizeSel.value = closest.value;
       }
-      if (wmtColorInput) wmtColorInput.value = hexColor;
-      if (wmtColorBar) wmtColorBar.style.backgroundColor = hexColor;
-      if (wmtBoldBtn) wmtBoldBtn.classList.toggle('bg-sky-200', isBold);
-      if (wmtItalicBtn) wmtItalicBtn.classList.toggle('bg-sky-200', isItalic);
-
-      const badgeHost = el.closest('[data-doc-title-badge="true"]');
-      if (badgeHost) {
-        const st = getTitleBadgeStyleForDoc(currentDocType);
-        const wmtHlBar = document.getElementById('wmt-highlight-bar');
-        const wmtHlInput = document.getElementById('wmt-highlight-input');
-        const wmtBdBar = document.getElementById('wmt-border-bar');
-        const wmtBdInput = document.getElementById('wmt-border-input');
-        if (wmtHlBar) wmtHlBar.style.backgroundColor = st.bg || '#054d5c';
-        if (wmtHlInput) wmtHlInput.value = st.bg || '#054d5c';
-        if (wmtBdBar) wmtBdBar.style.backgroundColor = st.border || '#fcd34d';
-        if (wmtBdInput) wmtBdInput.value = st.border || '#fcd34d';
-      }
-
-      positionWordMiniToolbar(el, clickEvent);
+      if (colorInput) colorInput.value = hexColor;
+      if (colorBar) colorBar.style.backgroundColor = hexColor;
+      if (colorBox) colorBox.style.backgroundColor = hexColor;
+      if (boldBtn) boldBtn.classList.toggle('bg-blue-100', isBold);
+      if (italicBtn) italicBtn.classList.toggle('bg-blue-100', isItalic);
+      if (underBtn) underBtn.classList.toggle('bg-blue-100', textDec.includes('underline'));
+      if (strikeBtn) strikeBtn.classList.toggle('bg-blue-100', textDec.includes('line-through'));
     }
 
-    function positionWordMiniToolbar(el, clickEvent = null) {
-      const toolbar = document.getElementById('word-mini-toolbar');
-      if (!toolbar || !el) return;
-      toolbar.classList.remove('hidden');
-
-      const rect = el.getBoundingClientRect();
-      const tbRect = toolbar.getBoundingClientRect();
-      const tbW = tbRect.width || 310;
-      const tbH = tbRect.height || 76;
-
-      let left = clickEvent ? clickEvent.clientX - tbW / 2 : rect.left + (rect.width - tbW) / 2;
-      let top = rect.top - tbH - 10;
-
-      if (top < 12) {
-        top = rect.bottom + 10;
-      }
-      left = Math.max(10, Math.min(window.innerWidth - tbW - 10, left));
-      top = Math.max(10, Math.min(window.innerHeight - tbH - 10, top));
-
-      toolbar.style.left = `${Math.round(left)}px`;
-      toolbar.style.top = `${Math.round(top)}px`;
+    function updateA4AlignButtonsUI(activeAlign) {
+      document.querySelectorAll('.a4-align-btn').forEach(btn => {
+        const isMatch = btn.id === `a4-align-${activeAlign}`;
+        btn.className = isMatch
+          ? 'a4-align-btn w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-slate-700 border border-slate-500 dark:border-slate-400 text-slate-900 dark:text-white flex items-center justify-center text-xs cursor-pointer transition shadow-2xs'
+          : 'a4-align-btn w-8 h-8 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs cursor-pointer transition';
+      });
     }
 
-    function closeWordMiniToolbar() {
-      const toolbar = document.getElementById('word-mini-toolbar');
-      if (toolbar) toolbar.classList.add('hidden');
-      document.querySelectorAll('.a4-line-selected').forEach(node => node.classList.remove('a4-line-selected'));
-    }
+    function setA4ToolbarAlign(alignMode) {
+      pushA4UndoState();
+      updateA4AlignButtonsUI(alignMode);
+      const sheet = document.getElementById('a4-print-sheet');
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
 
-    function applyWordMiniFontColor(hex) {
-      const bar = document.getElementById('wmt-fontcolor-bar');
-      if (bar) bar.style.backgroundColor = hex;
-      applyStyleToSelectedLine('color', hex);
-    }
-
-    function applyWordMiniHighlightColor(hex) {
-      const bar = document.getElementById('wmt-highlight-bar');
-      if (bar) bar.style.backgroundColor = hex;
-      const badgeHost = selectedA4LineEl?.closest('[data-doc-title-badge="true"]');
-      if (badgeHost) {
-        updateCurrentTitleBadgeColor('bg', hex);
-      } else {
-        applyStyleToSelectedLine('bg', hex);
+      if (!a4ApplyAllPlaces && hasLine) {
+        const badgeHost = selectedA4LineEl.closest('[data-doc-title-badge="true"]');
+        if (badgeHost && badgeHost.parentElement) {
+          const parentBar = badgeHost.parentElement;
+          parentBar.style.justifyItems = alignMode === 'left'
+            ? 'start'
+            : alignMode === 'right'
+              ? 'end'
+              : 'center';
+          badgeHost.style.justifySelf = alignMode === 'left'
+            ? 'start'
+            : alignMode === 'right'
+              ? 'end'
+              : 'center';
+        }
+        applyStyleToSelectedLine('align', alignMode);
+      } else if (sheet) {
+        sheet.querySelectorAll('[data-editable-line="true"]').forEach(el => {
+          el.style.setProperty('text-align', alignMode, 'important');
+        });
+        showToast('បានតម្រឹមអក្សរគ្រប់កន្លែងលើឯកសារ A4 រួចរាល់!');
       }
     }
 
-    function applyWordMiniBorderColor(hex) {
-      const bar = document.getElementById('wmt-border-bar');
-      if (bar) bar.style.backgroundColor = hex;
-      const badgeHost = selectedA4LineEl?.closest('[data-doc-title-badge="true"]');
-      if (badgeHost) {
-        updateCurrentTitleBadgeColor('border', hex);
-      } else {
-        applyStyleToSelectedLine('borderColor', hex);
-      }
-    }
+    function applyA4ToolbarAction(prop, val, isLive = false) {
+      if (!isLive) pushA4UndoState();
+      const activeRange = getActiveA4Range();
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
 
-    function toggleSelectedLineItalic() {
-      if (!selectedA4LineEl || !document.body.contains(selectedA4LineEl)) {
-        showToast('សូមចុចលើជួរអក្សរណាមួយក្នុងក្រដាស A4 ជាមុនសិន!', 'error');
+      if (!a4ApplyAllPlaces && (activeRange || hasLine)) {
+        applyStyleToSelectedLine(prop, val, isLive);
         return;
       }
-      const isItalic = window.getComputedStyle(selectedA4LineEl).fontStyle === 'italic';
-      const nextVal = isItalic ? 'normal' : 'italic';
-      const btn = document.getElementById('wmt-btn-italic');
-      if (btn) btn.classList.toggle('bg-sky-200', nextVal === 'italic');
-      applyStyleToSelectedLine('italic', nextVal);
+
+      if (prop === 'font') {
+        appState.settings.docFontFamily = val;
+        if (appState.settings.docLineOverrides?.[currentDocType]) {
+          Object.values(appState.settings.docLineOverrides[currentDocType]).forEach(rule => {
+            delete rule.font;
+          });
+        }
+      } else if (prop === 'color') {
+        appState.settings.docTextColor = val;
+        if (appState.settings.docLineOverrides?.[currentDocType]) {
+          Object.values(appState.settings.docLineOverrides[currentDocType]).forEach(rule => {
+            delete rule.color;
+          });
+        }
+      } else if (prop === 'size') {
+        const sheet = document.getElementById('a4-print-sheet');
+        if (sheet) {
+          sheet.querySelectorAll('[data-editable-line="true"]').forEach(el => {
+            el.style.setProperty('font-size', val, 'important');
+          });
+        }
+      }
+      saveState(!isLive);
+      renderA4Document();
     }
 
-    function cycleSelectedLineAlign() {
-      if (!selectedA4LineEl || !document.body.contains(selectedA4LineEl)) {
-        showToast('សូមចុចលើជួរអក្សរណាមួយក្នុងក្រដាស A4 ជាមុនសិន!', 'error');
+    function stepA4ToolbarFontSize(delta) {
+      pushA4UndoState();
+      const sizeSel = document.getElementById('a4-fmt-size');
+      const curVal = Number(sizeSel?.value) || 12;
+      const nextVal = Math.max(8, Math.min(36, curVal + delta));
+      if (sizeSel) sizeSel.value = String(nextVal);
+
+      const activeRange = getActiveA4Range();
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
+      if (!a4ApplyAllPlaces && (activeRange || hasLine)) {
+        const curPx = hasLine ? (parseFloat(window.getComputedStyle(selectedA4LineEl).fontSize) || 12) : curVal;
+        const targetPx = Math.max(8, Math.min(36, Math.round(curPx + delta)));
+        applyStyleToSelectedLine('size', `${targetPx}px`);
+      } else {
+        const sheet = document.getElementById('a4-print-sheet');
+        if (sheet) {
+          sheet.querySelectorAll('[data-editable-line="true"]').forEach(el => {
+            const c = parseFloat(window.getComputedStyle(el).fontSize) || 12;
+            el.style.setProperty('font-size', `${Math.max(8, Math.min(36, Math.round(c + delta)))}px`, 'important');
+          });
+        }
+        showToast(`បានប្ដូរទំហំអក្សរ (${nextVal}px)!`);
+      }
+    }
+
+    function cycleA4ToolbarCase() {
+      pushA4UndoState();
+      const sheet = document.getElementById('a4-print-sheet');
+      const target = (!a4ApplyAllPlaces && selectedA4LineEl && document.body.contains(selectedA4LineEl))
+        ? selectedA4LineEl
+        : sheet;
+      if (!target) return;
+      const cur = target.style.textTransform || 'none';
+      const next = cur === 'uppercase' ? 'lowercase' : cur === 'lowercase' ? 'capitalize' : 'uppercase';
+      target.style.textTransform = next;
+      showToast('បានប្ដូរទម្រង់អក្សរ (Aa) រួចរាល់!');
+    }
+
+    function clearA4SelectedFormat() {
+      pushA4UndoState();
+      if (!a4ApplyAllPlaces && selectedA4LineEl && document.body.contains(selectedA4LineEl)) {
+        const key = selectedA4LineEl.getAttribute('data-line-key');
+        if (key && appState.settings.docLineOverrides?.[currentDocType]?.[key]) {
+          delete appState.settings.docLineOverrides[currentDocType][key];
+        }
+        saveState(true);
+        renderA4Document();
+        showToast('បានសម្អាតទម្រង់ជួរអក្សរដែលបានជ្រើស!');
+      } else {
+        resetDocTypography();
+      }
+    }
+
+    function toggleA4ToolbarBold() {
+      pushA4UndoState();
+      const btn = document.getElementById('a4-fmt-bold');
+      const activeRange = getActiveA4Range();
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
+
+      if (!a4ApplyAllPlaces && (activeRange || hasLine)) {
+        const curWeight = hasLine ? window.getComputedStyle(selectedA4LineEl).fontWeight : '400';
+        const isBold = Number(curWeight) >= 600 || curWeight === 'bold';
+        const nextW = isBold ? '400' : '700';
+        if (btn) btn.classList.toggle('bg-blue-100', nextW === '700');
+        applyStyleToSelectedLine('weight', nextW);
+      } else {
+        const sheet = document.getElementById('a4-print-sheet');
+        if (!sheet) return;
+        const isBold = sheet.dataset.forceBold === 'true';
+        sheet.dataset.forceBold = isBold ? 'false' : 'true';
+        sheet.querySelectorAll('[data-editable-line="true"]').forEach(el => {
+          el.style.setProperty('font-weight', isBold ? '400' : '700', 'important');
+        });
+        if (btn) btn.classList.toggle('bg-blue-100', !isBold);
+        showToast(isBold ? 'បានបិទអក្សរដិត (Bold)' : 'បានបើកអក្សរដិត (Bold) គ្រប់កន្លែង!');
+      }
+    }
+
+    function toggleA4ToolbarItalic() {
+      pushA4UndoState();
+      const btn = document.getElementById('a4-fmt-italic');
+      const activeRange = getActiveA4Range();
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
+
+      if (!a4ApplyAllPlaces && (activeRange || hasLine)) {
+        const isIt = hasLine && window.getComputedStyle(selectedA4LineEl).fontStyle === 'italic';
+        const nextIt = isIt ? 'normal' : 'italic';
+        if (btn) btn.classList.toggle('bg-blue-100', nextIt === 'italic');
+        applyStyleToSelectedLine('italic', nextIt);
+      } else {
+        const sheet = document.getElementById('a4-print-sheet');
+        if (!sheet) return;
+        const isIt = sheet.style.fontStyle === 'italic';
+        sheet.style.fontStyle = isIt ? 'normal' : 'italic';
+        if (btn) btn.classList.toggle('bg-blue-100', !isIt);
+      }
+    }
+
+    function toggleA4ToolbarUnderline() {
+      pushA4UndoState();
+      const btn = document.getElementById('a4-fmt-underline');
+      const activeRange = getActiveA4Range();
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
+
+      if (!a4ApplyAllPlaces && (activeRange || hasLine)) {
+        const curDec = hasLine ? (selectedA4LineEl.style.textDecoration || '') : '';
+        const nextDec = curDec.includes('underline') ? 'none' : 'underline';
+        if (btn) btn.classList.toggle('bg-blue-100', nextDec === 'underline');
+        applyStyleToSelectedLine('decoration', nextDec);
+      } else {
+        const sheet = document.getElementById('a4-print-sheet');
+        if (!sheet) return;
+        const isUl = sheet.style.textDecoration === 'underline';
+        sheet.style.textDecoration = isUl ? 'none' : 'underline';
+        if (btn) btn.classList.toggle('bg-blue-100', !isUl);
+      }
+    }
+
+    function toggleA4ToolbarStrike() {
+      pushA4UndoState();
+      const btn = document.getElementById('a4-fmt-strike');
+      const activeRange = getActiveA4Range();
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
+
+      if (!a4ApplyAllPlaces && (activeRange || hasLine)) {
+        const curDec = hasLine ? (selectedA4LineEl.style.textDecoration || '') : '';
+        const nextDec = curDec.includes('line-through') ? 'none' : 'line-through';
+        if (btn) btn.classList.toggle('bg-blue-100', nextDec === 'line-through');
+        applyStyleToSelectedLine('decoration', nextDec);
+      } else {
+        const sheet = document.getElementById('a4-print-sheet');
+        if (!sheet) return;
+        const isSt = sheet.style.textDecoration === 'line-through';
+        sheet.style.textDecoration = isSt ? 'none' : 'line-through';
+        if (btn) btn.classList.toggle('bg-blue-100', !isSt);
+      }
+    }
+
+    function toggleA4ToolbarSubSup(mode) {
+      pushA4UndoState();
+      const activeRange = getActiveA4Range();
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
+      if (!activeRange && !hasLine) {
+        showToast('សូមចុច ឬអូស Select លើអក្សរក្នុងក្រដាស A4 ជាមុនសិន!', 'error');
         return;
       }
-      const order = ['left', 'center', 'right', 'justify'];
-      const icons = {
-        left: 'fa-align-left',
-        center: 'fa-align-center',
-        right: 'fa-align-right',
-        justify: 'fa-align-justify'
-      };
-      const cur = selectedA4LineEl.style.textAlign || 'left';
-      const next = order[(order.indexOf(cur) + 1) % order.length];
-      const iconEl = document.getElementById('wmt-align-icon');
-      if (iconEl) iconEl.className = `fa-solid ${icons[next]}`;
-      applyStyleToSelectedLine('align', next);
+      const cur = hasLine ? (selectedA4LineEl.style.verticalAlign || 'baseline') : 'baseline';
+      const next = cur === mode ? 'baseline' : mode;
+      applyStyleToSelectedLine('valign', next);
+      showToast(`បានកំណត់ ${mode === 'sub' ? 'សន្ទស្សន៍ក្រោម' : 'សន្ទស្សន៍លើ'} រួចរាល់!`);
+    }
+
+    function applyA4PrimaryOrTextPick(hex, isLive = false) {
+      const activeRange = getActiveA4Range();
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
+      if (!a4ApplyAllPlaces && (activeRange || hasLine)) {
+        applyStyleToSelectedLine('color', hex, isLive);
+      } else {
+        appState.settings.docPrimaryColor = hex;
+        saveState(!isLive);
+        renderA4Document();
+      }
+    }
+
+    function applyA4HighlightPick(hex, isLive = false) {
+      const box = document.getElementById('a4-fmt-hl-box');
+      if (box) box.style.backgroundColor = hex;
+      const activeRange = getActiveA4Range();
+      const hasLine = selectedA4LineEl && document.body.contains(selectedA4LineEl);
+      if (!a4ApplyAllPlaces && (activeRange || hasLine)) {
+        applyStyleToSelectedLine('bg', hex, isLive);
+      } else {
+        const sheet = document.getElementById('a4-print-sheet');
+        if (sheet) {
+          sheet.querySelectorAll('p, div, td').forEach(el => {
+            if (!el.closest('[data-doc-title-badge="true"]') && !el.classList.contains('bg-[#054d5c]')) {
+              el.style.setProperty('background-color', hex, 'important');
+            }
+          });
+        }
+        if (!isLive) showToast('បានបន្លិចពណ៌ផ្ទៃអក្សរលើឯកសារ A4!');
+      }
+    }
+
+    function applyA4ColorPick(hex, isLive = false) {
+      const bar = document.getElementById('a4-fmt-color-bar');
+      const box = document.getElementById('a4-fmt-color-box');
+      if (bar) bar.style.backgroundColor = hex;
+      if (box) box.style.backgroundColor = hex;
+      applyA4ToolbarAction('color', hex, isLive);
     }
 
     const DOC_BADGE_LABELS = {
@@ -7195,19 +7097,6 @@ console.error(e);
       return defMap[docType] || { bg: '#054d5c', border: '#fcd34d', text: '#ffffff', font: '', size: '', weight: '' };
     }
 
-    function syncTitleBadgeColorControls() {
-      const labelEl = document.getElementById('badge-active-doc-label');
-      const bgInput = document.getElementById('badge-bg-color-input');
-      const borderInput = document.getElementById('badge-border-color-input');
-      const textInput = document.getElementById('badge-text-color-input');
-      if (labelEl) labelEl.textContent = DOC_BADGE_LABELS[currentDocType] || currentDocType;
-
-      const st = getTitleBadgeStyleForDoc(currentDocType);
-      if (bgInput) bgInput.value = st.bg || '#054d5c';
-      if (borderInput) borderInput.value = st.border || '#fcd34d';
-      if (textInput) textInput.value = st.text || '#ffffff';
-    }
-
     function updateCurrentTitleBadgeColor(part, hexVal) {
       if (!appState.settings.titleBadgeStyles) {
         appState.settings.titleBadgeStyles = JSON.parse(JSON.stringify(DEFAULT_STATE.settings.titleBadgeStyles));
@@ -7216,45 +7105,7 @@ console.error(e);
       current[part] = hexVal;
       appState.settings.titleBadgeStyles[currentDocType] = current;
       saveState(true);
-      syncTitleBadgeColorControls();
       renderA4Document();
-    }
-
-    function resetCurrentTitleBadgeColor() {
-      if (!appState.settings.titleBadgeStyles) {
-        appState.settings.titleBadgeStyles = {};
-      }
-      const def = DEFAULT_STATE.settings.titleBadgeStyles[currentDocType] || { bg: '#054d5c', border: '#fcd34d', text: '#ffffff' };
-      appState.settings.titleBadgeStyles[currentDocType] = { ...def, font: '', size: '', weight: '' };
-      saveState(true);
-      syncTitleBadgeColorControls();
-      renderA4Document();
-      showToast(`បានកំណត់ពណ៌ស៊ុំ «${DOC_BADGE_LABELS[currentDocType] || ''}» ត្រឡប់ទៅដើមវិញ!`);
-    }
-
-    function saveAllA4Customizations() {
-      if (selectedA4LineEl && document.body.contains(selectedA4LineEl)) {
-        const badgeHost = selectedA4LineEl.closest('[data-doc-title-badge="true"]');
-        if (badgeHost) {
-          if (!appState.settings.titleBadgeStyles) {
-            appState.settings.titleBadgeStyles = JSON.parse(JSON.stringify(DEFAULT_STATE.settings.titleBadgeStyles));
-          }
-          const st = { ...getTitleBadgeStyleForDoc(currentDocType) };
-          if (badgeHost.style.fontFamily) st.font = badgeHost.style.fontFamily;
-          if (badgeHost.style.color) st.text = rgbToHexSafe(badgeHost.style.color);
-          if (badgeHost.style.fontSize) st.size = badgeHost.style.fontSize;
-          if (badgeHost.style.fontWeight) st.weight = badgeHost.style.fontWeight;
-          appState.settings.titleBadgeStyles[currentDocType] = st;
-        }
-      }
-      saveState(true);
-      const docName = DOC_BADGE_LABELS[currentDocType] || 'ឯកសារ A4';
-      showToast(`បានរក្សាទុកការកែប្រែ Font, ពណ៌ និងស៊ុំសម្រាប់ «${docName}» រួចរាល់ ១០០%!`);
-    }
-
-    function saveAllAppStyleCustomizations() {
-      saveState(true);
-      showToast('បានរក្សាទុកការកំណត់ Font, ទំហំ និងពណ៌ទូទាំងកម្មវិធីរួចរាល់ ១០០%!');
     }
 
     function initA4LineSelectionHandlers(sheet) {
@@ -7282,7 +7133,7 @@ console.error(e);
         }
       });
 
-      const lineCandidates = sheet.querySelectorAll('[data-doc-title-badge="true"], p, td, th, .khmer-contract-title, .khmer-royal-heading > div, [data-banner-line="true"], div');
+      const lineCandidates = sheet.querySelectorAll('[data-doc-title-badge="true"], p, td, th, .khmer-contract-title, .khmer-royal-heading > div, div');
       let lineIndex = 0;
 
       lineCandidates.forEach(el => {
@@ -7314,16 +7165,27 @@ console.error(e);
           if (savedRule.size) el.style.setProperty('font-size', savedRule.size, 'important');
           if (savedRule.weight) el.style.setProperty('font-weight', savedRule.weight, 'important');
           if (savedRule.italic) el.style.setProperty('font-style', savedRule.italic, 'important');
-          if (savedRule.align) el.style.setProperty('text-align', savedRule.align, 'important');
+          if (savedRule.decoration) el.style.setProperty('text-decoration', savedRule.decoration, 'important');
+          if (savedRule.valign) el.style.setProperty('vertical-align', savedRule.valign, 'important');
+          if (savedRule.align) {
+            el.style.setProperty('text-align', savedRule.align, 'important');
+            if (isTitleBadge && el.parentElement) {
+              el.parentElement.style.justifyItems = savedRule.align === 'left'
+                ? 'start'
+                : savedRule.align === 'right'
+                  ? 'end'
+                  : 'center';
+              el.style.justifySelf = savedRule.align === 'left'
+                ? 'start'
+                : savedRule.align === 'right'
+                  ? 'end'
+                  : 'center';
+            }
+          }
           if (savedRule.bg) {
             el.style.setProperty('background-color', savedRule.bg, 'important');
             el.style.setProperty('padding', '1px 4px', 'important');
             el.style.setProperty('border-radius', '4px', 'important');
-          }
-          if (savedRule.borderColor) {
-            el.style.setProperty('border', `1.5px solid ${savedRule.borderColor}`, 'important');
-            el.style.setProperty('padding', '1px 5px', 'important');
-            el.style.setProperty('border-radius', '6px', 'important');
           }
         }
 
@@ -7331,38 +7193,40 @@ console.error(e);
           el.dataset.a4LineBound = 'true';
           el.addEventListener('click', (ev) => {
             ev.stopPropagation();
-            selectA4EditableLine(el, ev);
+            savedA4Range = null;
+            selectA4EditableLine(el);
           });
         }
       });
 
       if (!sheet.dataset.selectionBound) {
         sheet.dataset.selectionBound = 'true';
-        sheet.addEventListener('mouseup', (ev) => {
+        sheet.addEventListener('mouseup', () => {
           const sel = window.getSelection();
-          if (sel && !sel.isCollapsed && sel.anchorNode) {
+          if (sel && !sel.isCollapsed && sel.rangeCount > 0 && sel.anchorNode) {
+            savedA4Range = sel.getRangeAt(0).cloneRange();
             const anchorEl = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
             const lineHost = anchorEl?.closest('[data-editable-line="true"]') || anchorEl;
             if (lineHost && sheet.contains(lineHost)) {
-              selectA4EditableLine(lineHost, ev);
+              selectA4EditableLine(lineHost);
             }
           }
         });
       }
     }
 
-    function applyStyleToSelectedLine(prop, val) {
+    function applyStyleToSelectedLine(prop, val, isLive = false) {
       const sheet = document.getElementById('a4-print-sheet');
-      const sel = window.getSelection();
+      const range = getActiveA4Range();
 
-      if (sel && !sel.isCollapsed && sel.rangeCount > 0 && sheet && sheet.contains(sel.anchorNode)) {
-        const range = sel.getRangeAt(0);
-        const anchorEl = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+      if (range && !range.collapsed && sheet && sheet.contains(range.commonAncestorContainer)) {
+        const anchorEl = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
         const badgeHost = anchorEl?.closest('[data-doc-title-badge="true"]');
         const lineHost = anchorEl?.closest('[data-editable-line="true"]');
         if (badgeHost) {
           selectA4EditableLine(badgeHost);
-          sel.removeAllRanges();
+          savedA4Range = null;
+          window.getSelection()?.removeAllRanges();
         } else {
           const span = document.createElement('span');
           if (prop === 'font') span.style.fontFamily = val;
@@ -7370,6 +7234,11 @@ console.error(e);
           if (prop === 'size') span.style.fontSize = val;
           if (prop === 'weight') span.style.fontWeight = val;
           if (prop === 'italic') span.style.fontStyle = val;
+          if (prop === 'decoration') span.style.textDecoration = val;
+          if (prop === 'valign') {
+            span.style.verticalAlign = val;
+            if (val === 'sub' || val === 'sup') span.style.fontSize = '0.8em';
+          }
           if (prop === 'bg') {
             span.style.backgroundColor = val;
             span.style.padding = '0 3px';
@@ -7377,20 +7246,25 @@ console.error(e);
           }
           try {
             range.surroundContents(span);
-            sel.removeAllRanges();
+            const newRange = document.createRange();
+            newRange.selectNodeContents(span);
+            savedA4Range = newRange;
+            const sel = window.getSelection();
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(newRange);
+            }
             if (lineHost) selectedA4LineEl = lineHost;
-            saveState(true);
-            showToast('បានប្តូរម៉ូដអក្សរដែលបាន Select រួចរាល់!');
             return;
           } catch (err) {
             if (lineHost) selectA4EditableLine(lineHost);
-            sel.removeAllRanges();
+            savedA4Range = null;
           }
         }
       }
 
       if (!selectedA4LineEl || !document.body.contains(selectedA4LineEl)) {
-        showToast('សូមចុចលើជួរអក្សរណាមួយក្នុងក្រដាស A4 ជាមុនសិន!', 'error');
+        if (!isLive) showToast('សូមចុច ឬអូស Select លើអក្សរក្នុងក្រដាស A4 ជាមុនសិន!', 'error');
         return;
       }
 
@@ -7414,16 +7288,13 @@ console.error(e);
         if (prop === 'size') node.style.setProperty('font-size', val, 'important');
         if (prop === 'weight') node.style.setProperty('font-weight', val, 'important');
         if (prop === 'italic') node.style.setProperty('font-style', val, 'important');
+        if (prop === 'decoration') node.style.setProperty('text-decoration', val, 'important');
+        if (prop === 'valign') node.style.setProperty('vertical-align', val, 'important');
         if (prop === 'align') node.style.setProperty('text-align', val, 'important');
         if (prop === 'bg') {
           node.style.setProperty('background-color', val, 'important');
           node.style.setProperty('padding', '1px 4px', 'important');
           node.style.setProperty('border-radius', '4px', 'important');
-        }
-        if (prop === 'borderColor') {
-          node.style.setProperty('border', `1.5px solid ${val}`, 'important');
-          node.style.setProperty('padding', '1px 5px', 'important');
-          node.style.setProperty('border-radius', '6px', 'important');
         }
       });
 
@@ -7446,52 +7317,7 @@ console.error(e);
         const prev = appState.settings.docLineOverrides[currentDocType][key] || {};
         appState.settings.docLineOverrides[currentDocType][key] = { ...prev, [prop]: val };
       }
-      saveState(true);
-    }
-
-    function stepSelectedLineFontSize(delta) {
-      if (!selectedA4LineEl || !document.body.contains(selectedA4LineEl)) {
-        showToast('សូមចុចលើជួរអក្សរណាមួយក្នុងក្រដាស A4 ជាមុនសិន!', 'error');
-        return;
-      }
-      const cur = parseFloat(window.getComputedStyle(selectedA4LineEl).fontSize) || 12;
-      const next = Math.max(8, Math.min(34, Math.round(cur + delta)));
-      const sizeStr = `${next}px`;
-      const wmtSize = document.getElementById('wmt-size-select');
-      if (wmtSize) {
-        const closest = Array.from(wmtSize.options).reduce((prev, curr) =>
-          Math.abs(Number(curr.value) - next) < Math.abs(Number(prev.value) - next) ? curr : prev
-        );
-        if (closest) wmtSize.value = closest.value;
-      }
-      applyStyleToSelectedLine('size', sizeStr);
-    }
-
-    function toggleSelectedLineBold() {
-      if (!selectedA4LineEl || !document.body.contains(selectedA4LineEl)) {
-        showToast('សូមចុចលើជួរអក្សរណាមួយក្នុងក្រដាស A4 ជាមុនសិន!', 'error');
-        return;
-      }
-      const curWeight = window.getComputedStyle(selectedA4LineEl).fontWeight;
-      const isBold = Number(curWeight) >= 600 || curWeight === 'bold';
-      const nextWeight = isBold ? '400' : '700';
-      const wmtBoldBtn = document.getElementById('wmt-btn-bold');
-      if (wmtBoldBtn) wmtBoldBtn.classList.toggle('bg-sky-200', nextWeight === '700');
-      applyStyleToSelectedLine('weight', nextWeight);
-    }
-
-    function resetAllLineOverrides() {
-      if (!appState.settings.docLineOverrides) appState.settings.docLineOverrides = {};
-      appState.settings.docLineOverrides[currentDocType] = {};
-      if (appState.settings.titleBadgeStyles && appState.settings.titleBadgeStyles[currentDocType]) {
-        const def = DEFAULT_STATE.settings.titleBadgeStyles[currentDocType] || { bg: '#054d5c', border: '#fcd34d', text: '#ffffff' };
-        appState.settings.titleBadgeStyles[currentDocType] = { ...def };
-      }
-      selectedA4LineEl = null;
-      closeWordMiniToolbar();
-      saveState(true);
-      renderA4Document();
-      showToast('បានសម្អាតការកែ Font & Color តាមជួរសម្រាប់ទម្រង់នេះ!');
+      saveState(!isLive);
     }
 
     function applyCustomStyleToA4Sheet(sheet) {
@@ -7584,8 +7410,11 @@ console.error(e);
 
     function setDocType(type) {
       currentDocType = type;
+      if (type !== 'RECEIPT') {
+        currentReceiptInstallmentNo = null;
+      }
       updateContractDocTypeUI();
-      syncTitleBadgeColorControls();
+      syncContractTitleFrameControls();
       renderA4Document();
     }
 
@@ -7686,7 +7515,10 @@ console.error(e);
           phone: loan.customerPhone || '-',
           addr: appState.settings.addr || ''
         };
-        const guarantor = appState.customers.find(c => c.name === loan.guarantorName) || cust;
+        const hasGuarantor = Boolean((loan.guarantorName || '').trim());
+        const guarantor = hasGuarantor
+          ? (appState.customers.find(c => c.name === loan.guarantorName) || {})
+          : {};
         ensureLendersList();
         const selectedLenderId = document.getElementById('doc-lender-select')?.value;
         const lenderObj = appState.lenders.find(l => l.id === selectedLenderId) || appState.lenders.find(l => l.active) || appState.lenders[0];
@@ -7697,7 +7529,7 @@ console.error(e);
         const lateFee = Number(s.alertConfig?.lateFee) || 2000;
         const computedEndDate = loan.endDate || computeEndDateStr(loan.startDate, loan.terms, loan.frequency);
         const badgeSt = getTitleBadgeStyleForDoc(currentDocType);
-        syncTitleBadgeColorControls();
+        syncContractTitleFrameControls();
 
         // ១. ទម្រង់ឯកសារ 2-Up លើក្រដាស A4 ពុះជាពីរ (វិក្កយបត្របញ្ចាំទ្រព្យ, បង្កាន់ដៃទទួលប្រាក់, ផ្ដាច់មុនកំណត់)
         if (['PAWN_TICKET', 'RECEIPT', 'SETTLEMENT'].includes(currentDocType)) {
@@ -7708,7 +7540,6 @@ console.error(e);
           const lenderDisplayPhone = lenderObj?.phone || s.phone;
           const lenderDisplayName = lenderObj?.name || s.ownerName;
 
-          // ក. វិក្កយបត្របញ្ចាំទ្រព្យ (PAWN TICKET 2-Up)
           if (currentDocType === 'PAWN_TICKET') {
             const appraisedValue = loan.principal * 5;
             const renderPawnSlip = (copyLabel) => `
@@ -7808,7 +7639,6 @@ console.error(e);
             return;
           }
 
-          // ខ. បង្កាន់ដៃទទួលប្រាក់ (OFFICIAL PAYMENT RECEIPT 2-Up)
           if (currentDocType === 'RECEIPT') {
             const paidListForRec = getLoanPaidTermsArray(loan);
             const paidInstallmentNo = currentReceiptInstallmentNo || (paidListForRec.length > 0 ? paidListForRec[paidListForRec.length - 1] : 1);
@@ -7912,7 +7742,6 @@ console.error(e);
             return;
           }
 
-          // គ. ប័ណ្ណកាន់ដៃផ្ដាច់មុនកំណត់ (EARLY SETTLEMENT RECEIPT 2-Up)
           const paidTermsCount = getLoanPaidTermsArray(loan).length;
           const remainingTermsCount = Math.max(0, loan.terms - paidTermsCount);
           const remainingPrincipalSettle = Math.max(0, Math.round(loan.principal - t.prinPerTerm * paidTermsCount));
@@ -8219,30 +8048,51 @@ console.error(e);
           ? 'ទ្រព្យធានាផ្ទាល់ខ្លួន'
           : `${loan.collateral} (${loan.collateralNote || '-'})`;
 
-        const guarDisplayGender = loan.guarantorGender
-          ? (loan.guarantorGender.includes('ស្រី') ? 'ស្រី' : 'ប្រុស')
-          : (guarantor.gender || 'ប្រុស');
-        const guarDisplayDob = loan.guarantorDob || guarantor.dob || '05/10/1980';
-        const guarDisplayNid = loan.guarantorNid || guarantor.nid || '020959995';
-        const guarDisplayAddr = loan.guarantorAddr || guarantor.addr || cust.addr;
+        const guarDisplayGender = hasGuarantor
+          ? (loan.guarantorGender
+              ? (loan.guarantorGender.includes('ស្រី') ? 'ស្រី' : 'ប្រុស')
+              : (guarantor.gender || 'ប្រុស'))
+          : '-';
+        const guarDisplayDob = hasGuarantor ? (loan.guarantorDob || guarantor.dob || '-') : '-';
+        const guarDisplayNid = hasGuarantor ? (loan.guarantorNid || guarantor.nid || '-') : '-';
+        const guarDisplayAddr = hasGuarantor ? (loan.guarantorAddr || guarantor.addr || '-') : '-';
+
+        const frameMode = getContractTitleFrameStyle(currentDocType);
+        const frameStyleMap = {
+          PILL: `border-radius: 9999px; background: ${badgeSt.bg}; border: 1.8px solid ${badgeSt.border}; color: ${badgeSt.text}; min-width: 230px;`,
+          ROUNDED_BOX: `border-radius: 10px; background: ${badgeSt.bg}; border: 1.8px solid ${badgeSt.border}; color: ${badgeSt.text}; min-width: 230px;`,
+          DOUBLE_BORDER: `border-radius: 8px; background: ${badgeSt.bg}; border: 4px double ${badgeSt.border}; color: ${badgeSt.text}; min-width: 230px;`,
+          OUTLINE_LIGHT: `border-radius: 9999px; background: #ffffff; border: 2px solid ${badgeSt.bg}; color: ${badgeSt.bg}; min-width: 230px;`,
+          TOP_BOTTOM_LINE: `border-radius: 0; background: transparent; border-top: 2px solid ${badgeSt.bg}; border-bottom: 2px solid ${badgeSt.bg}; border-left: none; border-right: none; color: ${badgeSt.bg}; min-width: 230px; box-shadow: none;`,
+          NONE: `border-radius: 0; background: transparent; border: none; color: ${badgeSt.bg}; min-width: auto; box-shadow: none; padding-left: 8px; padding-right: 8px;`
+        };
+        const activeTitleBoxStyle = frameStyleMap[frameMode] || frameStyleMap.PILL;
+        const ornamentColor = (frameMode === 'OUTLINE_LIGHT' || frameMode === 'TOP_BOTTOM_LINE' || frameMode === 'NONE')
+          ? '#d97706'
+          : badgeSt.border;
+        const titleBadgeHtml = frameMode === 'NONE'
+          ? `<span data-doc-title-badge="true" class="inline-flex items-center justify-center font-bold text-[15.5px] khmer-contract-title" style="${activeTitleBoxStyle}">
+              <span>${titleText}</span>
+            </span>`
+          : `<span data-doc-title-badge="true" class="inline-flex items-center justify-center gap-2.5 font-bold text-[14px] px-11 py-1 shadow-sm khmer-contract-title" style="${activeTitleBoxStyle}">
+              <span data-is-ornament="true" style="color: ${ornamentColor};" class="text-[10px]">❖</span>
+              <span>${titleText}</span>
+              <span data-is-ornament="true" style="color: ${ornamentColor};" class="text-[10px]">❖</span>
+            </span>`;
 
         sheet.innerHTML = `
           <div class="flex flex-col justify-between h-full text-[11.5px] leading-[1.36] khmer-contract-body">
             <div>
-              <div class="text-center font-bold text-[#054d5c] leading-[1.35] khmer-royal-heading">
-                <div class="text-[14.5px]">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                <div class="text-[13px]">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                <div class="text-amber-500 text-[10px] tracking-[0.35em]">❖ ❖ ❖ ❖ ❖</div>
+              <div class="w-full text-center font-bold text-[#054d5c] leading-[1.35] khmer-royal-heading flex flex-col items-center justify-center">
+                <div class="text-[14.5px] text-center w-full">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                <div class="text-[13px] text-center w-full">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                <div class="text-amber-500 text-[10px] text-center w-full" style="letter-spacing: 0.35em; padding-left: 0.35em;">❖ ❖ ❖ ❖ ❖</div>
               </div>
 
-              <div class="mt-0.5 px-3 py-1 rounded-lg bg-slate-50 border border-slate-300 flex items-center justify-between gap-2">
-                <span class="font-bold text-slate-800 text-[11.5px]">លេខកូដ៖ <span class="text-[#054d5c]">${loan.code}</span></span>
-                <span data-doc-title-badge="true" class="inline-flex items-center justify-center gap-2.5 font-bold text-[14px] px-11 py-1 shadow-sm khmer-contract-title" style="border-radius: 9999px; background: ${badgeSt.bg}; border: 1.8px solid ${badgeSt.border}; color: ${badgeSt.text}; min-width: 230px;">
-                  <span data-is-ornament="true" style="color: ${badgeSt.border};" class="text-[10px]">❖</span>
-                  <span>${titleText}</span>
-                  <span data-is-ornament="true" style="color: ${badgeSt.border};" class="text-[10px]">❖</span>
-                </span>
-                <span class="font-semibold text-slate-700 text-[11.5px]">ថ្ងៃទី ${loan.startDate}</span>
+              <div class="mt-0.5 px-3 py-1 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <span class="font-bold text-slate-800 text-[11.5px] text-left justify-self-start whitespace-nowrap">លេខកូដ៖ <span class="text-[#054d5c]">${loan.code}</span></span>
+                <div class="justify-self-center flex items-center justify-center">${titleBadgeHtml}</div>
+                <span class="font-semibold text-slate-700 text-[11.5px] text-right justify-self-end whitespace-nowrap">ថ្ងៃទី ${loan.startDate}</span>
               </div>
 
               <div class="mt-1 grid grid-cols-2 gap-2">
@@ -8371,11 +8221,10 @@ console.error(e);
       }
     }
 
-    window.addEventListener('DOMContentLoaded', async() => {
+    window.addEventListener('DOMContentLoaded', () => {
       applyBrandingSettings();
       try {
-        localStorage.removeItem(STORAGE_KEY + '_session');
-        const savedUser = localStorage.getItem(STORAGE_KEY + '_last_user');
+        const savedUser = window._lastRememberedUser || '';
         if (savedUser) {
           document.getElementById('login-username').value = savedUser;
         }
@@ -8402,45 +8251,269 @@ console.error(e);
       if (e.key === 'Escape') {
         closeEditLoanModal();
         closeConfirmDialog();
-        closeWordMiniToolbar();
+        document.querySelectorAll('.a4-line-selected').forEach(node => node.classList.remove('a4-line-selected'));
       }
     });
 
     document.addEventListener('click', (e) => {
       const sheet = document.getElementById('a4-print-sheet');
-      const toolbar = document.getElementById('word-mini-toolbar');
-      if (toolbar && !toolbar.classList.contains('hidden')) {
-        if (sheet && !sheet.contains(e.target) && !toolbar.contains(e.target)) {
-          closeWordMiniToolbar();
-        }
+      const toolbar = document.getElementById('a4-new-format-toolbar');
+      if (sheet && toolbar && !sheet.contains(e.target) && !toolbar.contains(e.target)) {
+        document.querySelectorAll('.a4-line-selected').forEach(node => node.classList.remove('a4-line-selected'));
+        selectedA4LineEl = null;
+        savedA4Range = null;
       }
     });
   </script>
-</body>
-  // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-import { getFirestore, collection, onSnapshot } from ‘firebase/firestore’;
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyAabdI06dV_Z9JQqS-Oyu9nlCrynsXM0ww",
-  authDomain: "pawn-system.firebaseapp.com",
-  projectId: "pawn-system",
-  storageBucket: "pawn-system.firebasestorage.app",
-  messagingSenderId: "962325876299",
-  appId: "1:962325876299:web:a8421375be1dfd8ee647ce",
-  measurementId: "G-NNHHHFS60K"
-};const db = getFirestore(app):
-onSnapshot(collection(db, ‘items’), (querySnapshot) => {
-querySnapshot.forEach((doc) => {
-console.log(doc.id, doc.data());
-});
-});
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+  <!-- ==================== CLOUD REAL-TIME SYNC ENGINE (GITHUB PAGES + MOBILE + PC) ==================== -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let cloudDb = null;
+    let cloudAuth = null;
+    let cloudUser = null;
+    let cloudUnsubscribe = null;
+    let lastCloudHash = '';
+    window._isApplyingCloudSnapshot = false;
+
+    function updateCloudBadgeUI(status, detail = '') {
+      const badge = document.getElementById('cloud-sync-badge');
+      const textEl = document.getElementById('cloud-sync-text');
+      const iconEl = document.getElementById('cloud-sync-icon');
+      const pillEl = document.getElementById('settings-cloud-status-pill');
+
+      if (status === 'CONNECTED') {
+        if (badge) badge.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-600/90 border border-emerald-300/50 font-semibold flex items-center gap-1.5 cursor-pointer';
+        if (iconEl) iconEl.className = 'fa-solid fa-cloud-check text-white text-xs';
+        if (textEl) textEl.textContent = 'Cloud Sync (រួមគ្នា)';
+        if (pillEl) pillEl.textContent = `✓ តភ្ជាប់ជោគជ័យ (${detail})`;
+      } else if (status === 'CONNECTING') {
+        if (badge) badge.className = 'px-2.5 py-1.5 rounded-xl bg-amber-600/90 border border-amber-300/50 font-semibold flex items-center gap-1.5 cursor-pointer';
+        if (iconEl) iconEl.className = 'fa-solid fa-rotate fa-spin text-white text-xs';
+        if (textEl) textEl.textContent = 'កំពុងភ្ជាប់...';
+        if (pillEl) pillEl.textContent = 'កំពុងតភ្ជាប់ទៅកាន់ Cloud...';
+      } else {
+        if (badge) badge.className = 'px-2.5 py-1.5 rounded-xl bg-slate-700/90 border border-slate-500/50 font-semibold flex items-center gap-1.5 cursor-pointer';
+        if (iconEl) iconEl.className = 'fa-solid fa-cloud-slash text-amber-300 text-xs';
+        if (textEl) textEl.textContent = 'កំណត់ Cloud';
+        if (pillEl) pillEl.textContent = detail || 'មិនទាន់ដាក់ Config (សូមបញ្ចូល Config ខាងក្រោម)';
+      }
+    }
+
+    function getActiveCloudSettings() {
+      let runtimeConfig = null;
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          runtimeConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } catch (e) {}
+      }
+
+      const roomInput = document.getElementById('cloud-room-id');
+      const cfgInput = document.getElementById('cloud-config-json');
+      const roomId = (roomInput?.value || 'VIREAKSAL-SHOP-01').trim().replace(/[^a-zA-Z0-9_-]/g, '_') || 'VIREAKSAL-SHOP-01';
+
+      let userConfig = null;
+      if (cfgInput && cfgInput.value.trim()) {
+        try {
+          userConfig = JSON.parse(cfgInput.value.trim());
+        } catch (e) {}
+      } else if (EMBEDDED_CLOUD_CONFIG && EMBEDDED_CLOUD_CONFIG.apiKey && EMBEDDED_CLOUD_CONFIG.projectId) {
+        userConfig = EMBEDDED_CLOUD_CONFIG;
+        if (cfgInput) cfgInput.value = JSON.stringify(EMBEDDED_CLOUD_CONFIG, null, 2);
+      }
+
+      return {
+        roomId,
+        config: userConfig || runtimeConfig
+      };
+    }
+
+    function getSharedCloudDocRef(roomId) {
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'vireaksal-pawn-github';
+      return doc(cloudDb, 'artifacts', appId, 'public', 'data', 'vireaksal_shared_shops', roomId);
+    }
+
+    function refreshAllVisibleScreens() {
+      try {
+        setTheme(appState.settings.theme || 'light');
+        syncSettingsFormInputs();
+        applyBrandingSettings();
+        renderBranchesSettings();
+        renderDashboard();
+        renderLoansTable();
+        populateCreateLoanDropdowns();
+        renderRepaymentsTable();
+        renderSavingsPage();
+        renderCustomersTable();
+        renderOfficersTable();
+        renderLendersTable();
+        renderExpensesTable();
+        renderReportsTable();
+        if (!document.getElementById('page-contracts')?.classList.contains('hidden')) {
+          populateContractLoanDropdown();
+          renderA4Document();
+        }
+        if (!document.getElementById('page-schedule')?.classList.contains('hidden')) {
+          renderScheduleDetail();
+        }
+      } catch (err) {
+        console.warn('Screen refresh warning:', err);
+      }
+    }
+
+    async function initCloudSyncEngine() {
+      const { roomId, config } = getActiveCloudSettings();
+      if (!config || !config.apiKey || !config.projectId) {
+        updateCloudBadgeUI('OFFLINE', 'សូមបញ្ចូល Cloud Config ដើម្បី Sync ទូរស័ព្ទ & កុំព្យូទ័រ');
+        return;
+      }
+
+      try {
+        updateCloudBadgeUI('CONNECTING');
+        if (cloudUnsubscribe) {
+          cloudUnsubscribe();
+          cloudUnsubscribe = null;
+        }
+        for (const existingApp of getApps()) {
+          await deleteApp(existingApp);
+        }
+
+        const fbApp = initializeApp(config);
+        cloudAuth = getAuth(fbApp);
+        cloudDb = getFirestore(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(cloudAuth, __initial_auth_token);
+          cloudUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(cloudAuth);
+          cloudUser = cred.user;
+        }
+
+        if (!cloudUser) {
+          updateCloudBadgeUI('OFFLINE', 'ការផ្ទៀងផ្ទាត់សុវត្ថិភាពមិនជោគជ័យ');
+          return;
+        }
+
+        const docRef = getSharedCloudDocRef(roomId);
+        const initialSnap = await getDoc(docRef);
+        if (!initialSnap.exists()) {
+          const payloadStr = JSON.stringify(appState);
+          lastCloudHash = payloadStr;
+          await setDoc(docRef, {
+            payload: payloadStr,
+            updatedAt: Date.now(),
+            updatedBy: cloudUser.uid
+          });
+        }
+
+        cloudUnsubscribe = onSnapshot(
+          docRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (!data || !data.payload) return;
+            if (data.payload === lastCloudHash) return;
+
+            try {
+              const incoming = JSON.parse(data.payload);
+              window._isApplyingCloudSnapshot = true;
+              lastCloudHash = data.payload;
+              appState = sanitizeAndMigrateState(incoming);
+              refreshAllVisibleScreens();
+            } catch (parseErr) {
+              console.warn('Cloud snapshot parse error:', parseErr);
+            } finally {
+              window._isApplyingCloudSnapshot = false;
+            }
+          },
+          (err) => {
+            console.warn('Cloud listener error:', err);
+            updateCloudBadgeUI('OFFLINE', 'មានបញ្ហាការតភ្ជាប់ Cloud');
+          }
+        );
+
+        updateCloudBadgeUI('CONNECTED', roomId);
+      } catch (err) {
+        console.warn('Cloud init error:', err);
+        updateCloudBadgeUI('OFFLINE', 'កូដ Config មិនត្រឹមត្រូវ ឬគ្មានអ៊ីនធឺណិត');
+      }
+    }
+
+    window.pushStateToCloud = async function (stateObj) {
+      if (!cloudDb || !cloudUser) return;
+      try {
+        const { roomId } = getActiveCloudSettings();
+        const payloadStr = JSON.stringify(stateObj);
+        if (payloadStr === lastCloudHash) return;
+        lastCloudHash = payloadStr;
+        const docRef = getSharedCloudDocRef(roomId);
+        await setDoc(docRef, {
+          payload: payloadStr,
+          updatedAt: Date.now(),
+          updatedBy: cloudUser.uid
+        });
+      } catch (err) {
+        console.warn('Cloud push warning:', err);
+      }
+    };
+
+    window.saveCloudSyncSettings = async function () {
+      const cfgRaw = document.getElementById('cloud-config-json')?.value.trim();
+      if (cfgRaw) {
+        try {
+          JSON.parse(cfgRaw);
+        } catch (e) {
+          showToast('ទម្រង់ JSON របស់ Cloud Config មិនត្រឹមត្រូវទេ!', 'error');
+          return;
+        }
+      }
+      await initCloudSyncEngine();
+      if (cloudUser) {
+        showToast('បានតភ្ជាប់ Cloud Sync រួមគ្នារវាងទូរស័ព្ទ និងកុំព្យូទ័រជោគជ័យ!');
+      }
+    };
+
+    window.forcePushLocalToCloud = async function () {
+      if (!cloudDb || !cloudUser) {
+        showToast('សូមបញ្ចូល Cloud Config និងចុច «រក្សាទុក & តភ្ជាប់ Cloud» ជាមុនសិន!', 'error');
+        return;
+      }
+      lastCloudHash = '';
+      await window.pushStateToCloud(appState);
+      showToast('បានបញ្ជូនទិន្នន័យទាំងអស់ឡើង Cloud រួចរាល់!');
+    };
+
+    window.forcePullCloudToLocal = async function () {
+      if (!cloudDb || !cloudUser) {
+        showToast('សូមបញ្ចូល Cloud Config និងចុច «រក្សាទុក & តភ្ជាប់ Cloud» ជាមុនសិន!', 'error');
+        return;
+      }
+      try {
+        const { roomId } = getActiveCloudSettings();
+        const snap = await getDoc(getSharedCloudDocRef(roomId));
+        if (snap.exists() && snap.data()?.payload) {
+          window._isApplyingCloudSnapshot = true;
+          lastCloudHash = snap.data().payload;
+          appState = sanitizeAndMigrateState(JSON.parse(snap.data().payload));
+          refreshAllVisibleScreens();
+          window._isApplyingCloudSnapshot = false;
+          showToast('បានទាញទិន្នន័យពី Cloud មកធ្វើបច្ចុប្បន្នភាពរួចរាល់!');
+        } else {
+          showToast('មិនទាន់មានទិន្នន័យនៅលើ Cloud នៅឡើយទេ!', 'error');
+        }
+      } catch (e) {
+        window._isApplyingCloudSnapshot = false;
+        showToast('មានបញ្ហាក្នុងការទាញទិន្នន័យពី Cloud!', 'error');
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCloudSyncEngine();
+    });
+  </script>
+</body>
 </html>
